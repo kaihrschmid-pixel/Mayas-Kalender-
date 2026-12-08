@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farbkalender installieren</title>
+<meta name="claude:search" content="Step-by-step guide for installing a self-built Android calendar app from a download link on a Xiaomi phone. Shows how to download the file, allow the install, switch on notifications, autostart and battery settings, test a reminder and install updates. Clean white phone-friendly layout with numbered steps and small mock-ups of the phone dialogs.">
+<style>
+/*
+VOICE: warm, calm, step by step for a non-technical person, like a note a friend tucks into a gift.
+IDEA: the app's own look; each step is a card with a tiny mock of the phone screen she will actually see.
+PICTURE: the app icon and a phone mock of the month view at the top; mini dialogs inside the key steps.
+COLOUR and TYPE: the app's white with its one blue #2F7CF6, event colours as small accents; system sans like the phone.
+LAYOUT: one column, max 680px, big step numbers hanging left, mocks below the text on phones.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111317);--card:light-dark(#f5f6f8,#1b1e24);--line:light-dark(#e3e5ea,#2b2f38);--ink:light-dark(#16181d,#eef0f4);--muted:light-dark(#646b78,#9aa0ad);--blue:#2F7CF6;--blue-soft:light-dark(#e6efff,#1d2a44);--red:light-dark(#d93a3f,#ff6b6f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,'MiSans','Roboto','Segoe UI',sans-serif;overflow-x:clip}
+main{max-width:680px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:clamp(32px,8vw,44px);line-height:1.05;margin:18px 0 10px;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:24px;line-height:1.15;margin:44px 0 6px;letter-spacing:-.01em}
+p{margin:0 0 12px}
+.lead{font-size:19px;color:var(--muted);max-width:34em}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.hero svg{width:84px;height:84px;filter:drop-shadow(0 6px 14px rgba(47,124,246,.35))}
+.who{display:inline-block;font-size:14px;font-weight:600;color:var(--blue);background:var(--blue-soft);padding:4px 12px;border-radius:14px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.dl{display:flex;align-items:center;justify-content:center;gap:10px;margin:22px 0 6px;padding:16px 20px;border-radius:16px;background:var(--blue);color:#fff;font-weight:700;font-size:19px;text-decoration:none;box-shadow:0 8px 22px rgba(47,124,246,.35)}
+.dl small{white-space:nowrap;font-weight:500;opacity:.85;font-size:14px}
+.url{font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin:0 0 4px}
+.toc a{flex:none;font-size:15px;color:var(--ink);text-decoration:none;background:var(--card);padding:8px 14px;border-radius:18px}
+ol.steps{list-style:none;padding:0;margin:18px 0 0;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;background:var(--card);border-radius:18px;padding:18px 18px 18px 64px;margin-bottom:12px}
+.steps>li::before{content:counter(s);position:absolute;left:16px;top:16px;width:34px;height:34px;border-radius:17px;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;font-size:17px}
+.steps h3{margin:2px 0 6px;font-size:18px;line-height:1.3}
+.steps p{color:var(--ink)}
+.small{font-size:15px;color:var(--muted)}
+b.ui{font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:0 6px;white-space:nowrap}
+/* tiny phone mocks */
+.mock{margin:12px 0 2px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;max-width:340px;font-size:15px;box-shadow:0 6px 18px rgba(20,24,35,.08)}
+.mock .t{font-weight:600;margin-bottom:6px}
+.mock .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.mock .row:first-of-type{border-top:0}
+.sw{flex:none;width:40px;height:24px;border-radius:12px;background:var(--blue);position:relative}
+.sw::after{content:'';position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:9px;background:#fff}
+.mock .btns{display:flex;justify-content:flex-end;gap:18px;margin-top:10px;font-weight:600;color:var(--blue)}
+.mock .btns span:first-child{color:var(--muted)}
+.mock .hl{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+.file{display:flex;gap:12px;align-items:center}
+.file i{flex:none;width:38px;height:44px;border-radius:6px;background:#3ddc84;color:#fff;font:700 11px/44px system-ui;text-align:center;font-style:normal}
+.note{border-left:4px solid var(--blue);background:var(--blue-soft);padding:12px 14px;border-radius:0 12px 12px 0;margin:14px 0}
+.warn{border-left-color:var(--red);background:light-dark(#fdecec,#2e1a1c)}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:3px}
+.dots i{width:6px;height:6px;border-radius:3px}
+details{background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details p{margin-top:8px}
+a{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:600px){.steps>li{padding:16px 16px 16px 58px}.steps>li::before{left:12px;width:32px;height:32px}.hero svg{width:68px;height:68px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <svg viewBox="0 0 108 108" role="img" aria-label="Farbkalender-Symbol"><rect width="108" height="108" rx="24" fill="#2F7CF6"/><g transform="translate(54 54) scale(1.32) translate(-54 -54)"><rect x="27" y="31" width="54" height="50" rx="9" fill="#fff"/><path d="M27 40a9 9 0 0 1 9-9h36a9 9 0 0 1 9 9v5H27z" fill="#FFD166"/><rect x="38" y="25" width="5" height="12" rx="2.5" fill="#fff"/><rect x="65" y="25" width="5" height="12" rx="2.5" fill="#fff"/><rect x="34" y="51" width="26" height="7" rx="3.5" fill="#F06292"/><rect x="34" y="61" width="38" height="7" rx="3.5" fill="#26A69A"/><rect x="34" y="71" width="20" height="5.5" rx="2.75" fill="#FB8C00"/><circle cx="69" cy="54.5" r="4" fill="#8E24AA"/></g></svg>
+    <div><span class="who">Farbkalender</span><h1>Dein neuer Kalender, in 5 Minuten auf dem Handy</h1></div>
+  </div>
+  <p class="lead">Aufgeräumt wie der Xiaomi-Kalender, aber mit beliebig vielen Erinnerungen, Farben, Schriften und Icons. Die App kommt nicht aus dem Play Store, sondern von Kai. Darum fragt dein Handy ein paar Mal nach, ob das in Ordnung ist. Das ist es.</p>
+  <a class="dl" href="https://github.com/kaihrschmid-pixel/Mayas-Kalender-/releases/latest/download/Farbkalender.apk">⬇️ Farbkalender herunterladen <small>ca. 4,5 MB</small></a>
+  <p class="url">Auf dem Handy antippen. Projektseite: <a href="https://github.com/kaihrschmid-pixel/Mayas-Kalender-">github.com/kaihrschmid-pixel/Mayas-Kalender-</a></p>
+  <nav class="toc" aria-label="Abschnitte"><a href="#installieren">Installieren</a><a href="#einrichten">Einrichten</a><a href="#loslegen">Loslegen</a><a href="#updates">Updates</a><a href="#hilfe">Wenn etwas hakt</a></nav>
+
+  <h2 id="installieren">1 · Installieren</h2>
+  <ol class="steps">
+    <li><h3>Download bestätigen</h3>
+      <p>Tippe oben auf <b class="ui">Farbkalender herunterladen</b>. Fragt der Browser, ob die Datei schädlich sein kann: <b class="ui">Trotzdem herunterladen</b>.</p>
+      <div class="mock" aria-hidden="true"><div class="t">Datei trotzdem herunterladen?</div><div class="small">Diese Art von Datei kann schädlich sein.</div><div class="btns"><span>Abbrechen</span><span class="hl">Trotzdem herunterladen</span></div></div>
+      <p class="small" style="margin-top:12px">Hast du diese Seite in Telegram geöffnet und nichts passiert: oben rechts <b class="ui">⋮</b> → <b class="ui">Im Browser öffnen</b> und nochmal tippen.</p></li>
+    <li><h3>Datei öffnen</h3>
+      <p>Unten auf <b class="ui">Öffnen</b> tippen. Ist der Hinweis schon weg: in der Benachrichtigung oder unter <i>Downloads</i> auf <b>Farbkalender.apk</b>.</p>
+      <div class="mock" aria-hidden="true"><div class="file"><i>APK</i><div><div class="t" style="margin:0">Farbkalender.apk</div><div class="small">Download abgeschlossen · <b style="color:var(--blue)">Öffnen</b></div></div></div></div></li>
+    <li><h3>Installation erlauben</h3>
+      <p>Beim ersten Mal sagt das Handy, dass der Browser keine Apps installieren darf. Tippe auf <b class="ui">Einstellungen</b>, schalte <b class="ui">Von dieser Quelle zulassen</b> ein und geh zurück.</p>
+      <div class="mock" aria-hidden="true"><div class="t">Unbekannte Apps installieren</div><div class="row"><span>Chrome<br><span class="small">Von dieser Quelle zulassen</span></span><span class="sw hl"></span></div></div></li>
+    <li><h3>Warnungen bestätigen</h3>
+      <p>Xiaomi prüft die App kurz und meldet vielleicht <i>nicht geprüft</i> oder <i>unbekannte App</i>. Warte den Countdown ab und tippe auf <b class="ui">Trotzdem installieren</b> (manchmal erst ein Häkchen setzen). Kommt auch Google Play Protect: <b class="ui">Weitere Details</b> → <b class="ui">Trotzdem installieren</b>.</p>
+      <div class="mock" aria-hidden="true"><div class="t">App nicht geprüft</div><div class="small">Diese App stammt aus einer unbekannten Quelle.</div><div class="btns"><span>Abbrechen</span><span class="hl">Trotzdem installieren</span></div></div>
+      <p class="small" style="margin-top:12px">Die App enthält keine Werbung und schickt keine Daten weg. Alle Termine bleiben nur auf deinem Handy.</p></li>
+    <li><h3>Öffnen und Benachrichtigungen zulassen</h3>
+      <p>Nach der Installation auf <b class="ui">Öffnen</b> tippen. Fragt die App nach Benachrichtigungen: <b class="ui">Zulassen</b>. Ohne das gibt es keine Erinnerungen.</p></li>
+  </ol>
+
+  <h2 id="einrichten">2 · Einrichten, damit Erinnerungen sicher ankommen</h2>
+  <p>Xiaomi-Handys beenden Apps gern im Hintergrund, um Akku zu sparen. Zwei Schalter verhindern, dass dabei Erinnerungen verloren gehen.</p>
+  <ol class="steps">
+    <li><h3>Autostart einschalten</h3>
+      <p>Lange auf das Farbkalender-Symbol drücken → <b class="ui">ⓘ App-Info</b> → <b class="ui">Autostart</b> einschalten.</p>
+      <div class="mock" aria-hidden="true"><div class="t">Farbkalender</div><div class="row"><span>Autostart</span><span class="sw hl"></span></div><div class="row"><span>Benachrichtigungen</span><span class="sw"></span></div></div></li>
+    <li><h3>Akku-Einschränkung ausschalten</h3>
+      <p>Im selben Menü <b class="ui">Akkusparmodus</b> (oder <i>Energiesparmodus</i>) → <b class="ui">Keine Einschränkungen</b>.</p>
+      <p class="small">Je nach Handy heißen die Menüs minimal anders. Gemeint ist immer: „die App darf im Hintergrund laufen".</p></li>
+    <li><h3>Testen</h3>
+      <p>In der App oben rechts das <b class="ui">⚙︎ Zahnrad</b> → <b class="ui">Test-Erinnerung · Senden</b>. Nach ein paar Sekunden kommt eine Benachrichtigung. Dann passt alles.</p></li>
+  </ol>
+
+  <h2 id="loslegen">3 · Loslegen</h2>
+  <div class="note"><b>＋</b> unten rechts legt einen neuen Termin an. Dort kannst du beliebig viele Erinnerungen, eine Farbe, eine Schriftart und eine Rubrik mit Icon wählen. Im Monat ist jeder Termin ein farbiger Punkt<span class="dots" aria-hidden="true"><i style="background:#F06292"></i><i style="background:#FB8C00"></i><i style="background:#26A69A"></i></span>Lange auf einen Tag drücken legt direkt dort einen Termin an. Unter <b class="ui">⚙︎</b> → <b class="ui">Rubriken</b> legst du eigene Rubriken mit Icon und Farbe an.</div>
+  <details><summary>Alte Termine übernehmen</summary><p>Wenn dein bisheriger Kalender mit Google verbunden ist: am Computer auf calendar.google.com → Zahnrad → <i>Importieren &amp; Exportieren</i> → <i>Exportieren</i>. Die ZIP entpacken, die <b>.ics</b>-Datei aufs Handy schicken (z. B. in Telegram an dich selbst) und im Farbkalender unter <b class="ui">⚙︎</b> → <b class="ui">Importieren</b> auswählen.</p></details>
+  <div class="note"><b>💬 Feedback an Kai:</b> <b class="ui">⚙︎</b> → <b class="ui">Feedback senden</b>. Kurz schreiben, was nicht klappt oder was du dir wünschst, dann <b class="ui">Telegram</b> antippen und an Kai schicken.</div>
+
+  <h2 id="updates">Updates</h2>
+  <p>Gibt es eine neue Version, zeigt die App oben <b class="ui">✨ Neue Version – jetzt laden</b>. Antippen, die Datei öffnen, <b class="ui">Aktualisieren</b>. Deine Termine bleiben erhalten. Selbst nachsehen kannst du unter <b class="ui">⚙︎</b> → <b class="ui">Nach Update suchen</b>.</p>
+  <div class="note warn"><b>Bitte die App nicht deinstallieren.</b> Dabei werden alle Termine gelöscht. Wenn es doch einmal nötig ist, vorher unter <b class="ui">⚙︎</b> → <b class="ui">Komplette Sicherung · Sichern</b> eine Sicherung machen und z. B. in Telegram an dich selbst schicken. Danach kannst du sie wieder importieren.</div>
+
+  <h2 id="hilfe">Wenn etwas hakt</h2>
+  <details><summary>Der Download startet nicht</summary><p>Die Seite ist vermutlich in Telegram geöffnet. Oben rechts <i>⋮ → Im Browser öffnen</i> und den Knopf nochmal tippen.</p></details>
+  <details><summary>Erinnerungen kommen zu spät oder gar nicht</summary><p>Abschnitt 2 nochmal prüfen: Autostart an, Akkusparmodus „Keine Einschränkungen", Benachrichtigungen erlaubt. In der App unter ⚙︎ sollte bei <i>Status</i> „Erlaubt" stehen und bei <i>Pünktliche Alarme</i> ein Haken.</p></details>
+  <details><summary>Ich habe aus Versehen „Nicht zulassen" gedrückt</summary><p>In der App ⚙︎ → bei <i>Benachrichtigungen</i> auf <i>Erlauben</i> tippen. Tut sich nichts: App-Info → Benachrichtigungen → einschalten.</p></details>
+  <details><summary>„App nicht installiert" beim Update</summary><p>Sicherung machen (siehe oben), alte App deinstallieren, neue installieren, Sicherung importieren. Und Kai Bescheid geben.</p></details>
+</main>
+</body>
+</html>

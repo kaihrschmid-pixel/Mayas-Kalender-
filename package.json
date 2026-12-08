@@ -1,0 +1,23 @@
+{
+  "name": "farbkalender",
+  "private": true,
+  "description": "Aufgeräumter Kalender mit beliebig vielen Erinnerungen, Farben, Schriften und Rubrik-Icons (Android via Capacitor)",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1",
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/comfortaa": "^5.3.1",
+    "@fontsource/dancing-script": "^5.3.1",
+    "@fontsource/pacifico": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/share": "^9.0.2"
+  }
+}
