@@ -87,7 +87,7 @@ a{color:var(--blue)}
     <li><h3>Warnungen bestätigen</h3>
       <p>Xiaomi prüft die App kurz und meldet vielleicht <i>nicht geprüft</i> oder <i>unbekannte App</i>. Warte den Countdown ab und tippe auf <b class="ui">Trotzdem installieren</b> (manchmal erst ein Häkchen setzen). Kommt auch Google Play Protect: <b class="ui">Weitere Details</b> → <b class="ui">Trotzdem installieren</b>.</p>
       <div class="mock" aria-hidden="true"><div class="t">App nicht geprüft</div><div class="small">Diese App stammt aus einer unbekannten Quelle.</div><div class="btns"><span>Abbrechen</span><span class="hl">Trotzdem installieren</span></div></div>
-      <p class="small" style="margin-top:12px">Die App enthält keine Werbung und schickt keine Daten weg. Alle Termine bleiben nur auf deinem Handy.</p></li>
+      <p class="small" style="margin-top:12px">Die App enthält keine Werbung und schickt keine Daten weg. Alle Termine bleiben auf deinem Handy.</p></li>
     <li><h3>Öffnen und Benachrichtigungen zulassen</h3>
       <p>Nach der Installation auf <b class="ui">Öffnen</b> tippen. Fragt die App nach Benachrichtigungen: <b class="ui">Zulassen</b>. Ohne das gibt es keine Erinnerungen.</p></li>
   </ol>
@@ -107,18 +107,23 @@ a{color:var(--blue)}
 
   <h2 id="loslegen">3 · Loslegen</h2>
   <div class="note"><b>＋</b> unten rechts legt einen neuen Termin an. Dort kannst du beliebig viele Erinnerungen, eine Farbe, eine Schriftart und eine Rubrik mit Icon wählen. Im Monat ist jeder Termin ein farbiger Punkt<span class="dots" aria-hidden="true"><i style="background:#F06292"></i><i style="background:#FB8C00"></i><i style="background:#26A69A"></i></span>Lange auf einen Tag drücken legt direkt dort einen Termin an. Unter <b class="ui">⚙︎</b> → <b class="ui">Rubriken</b> legst du eigene Rubriken mit Icon und Farbe an.</div>
-  <details><summary>Alte Termine übernehmen</summary><p>Wenn dein bisheriger Kalender mit Google verbunden ist: am Computer auf calendar.google.com → Zahnrad → <i>Importieren &amp; Exportieren</i> → <i>Exportieren</i>. Die ZIP entpacken, die <b>.ics</b>-Datei aufs Handy schicken (z. B. in Telegram an dich selbst) und im Farbkalender unter <b class="ui">⚙︎</b> → <b class="ui">Importieren</b> auswählen.</p></details>
+  <details><summary>Alte Termine übernehmen</summary><p>Wenn dein bisheriger Kalender mit Google verbunden ist: am Computer auf calendar.google.com → Zahnrad → <i>Importieren &amp; Exportieren</i> → <i>Exportieren</i>. Die ZIP entpacken, die <b>.ics</b>-Datei aufs Handy schicken (z. B. in Telegram an dich selbst) und im Farbkalender unter <b class="ui">⚙︎</b> → <b class="ui">Sicherung</b> → <b class="ui">Importieren</b> auswählen.</p></details>
   <div class="note"><b>💬 Feedback an Kai:</b> <b class="ui">⚙︎</b> → <b class="ui">Feedback senden</b>. Kurz schreiben, was nicht klappt oder was du dir wünschst, dann <b class="ui">Telegram</b> antippen und an Kai schicken.</div>
 
   <h2 id="updates">Updates</h2>
   <p>Gibt es eine neue Version, zeigt die App oben <b class="ui">✨ Neue Version – jetzt laden</b>. Antippen, die Datei öffnen, <b class="ui">Aktualisieren</b>. Deine Termine bleiben erhalten. Selbst nachsehen kannst du unter <b class="ui">⚙︎</b> → <b class="ui">Nach Update suchen</b>.</p>
-  <div class="note warn"><b>Bitte die App nicht deinstallieren.</b> Dabei werden alle Termine gelöscht. Wenn es doch einmal nötig ist, vorher unter <b class="ui">⚙︎</b> → <b class="ui">Komplette Sicherung · Sichern</b> eine Sicherung machen und z. B. in Telegram an dich selbst schicken. Danach kannst du sie wieder importieren.</div>
+
+  <h2 id="sicherung">💾 Sicherung</h2>
+  <p>Die App sichert deine Termine <b>automatisch</b> in den Ordner <b>Dokumente/Farbkalender</b> auf deinem Handy, dazu eine Kopie pro Tag (die letzten 10 bleiben). Die Sicherung ist eine ganz normale Kalenderdatei (<b>.ics</b>) mit allem drin: Termine, Erinnerungen, Farben, Schriften, Rubriken und Einstellungen.</p>
+  <div class="note"><b>Einmal im Monat</b> erinnert dich die App oben: <b class="ui">💾 Zeit für die monatliche Sicherung</b> → <b class="ui">Teilen</b> → in Telegram an dich selbst schicken. Dann sind deine Termine auch sicher, wenn das Handy verloren geht. Jederzeit geht das auch unter <b class="ui">⚙︎</b> → <b class="ui">Sicherung</b> → <b class="ui">Teilen</b>.</div>
+  <details><summary>Termine zurückholen (z. B. nach Neuinstallation)</summary><p>Bei leerem Kalender zeigt die App oben <b class="ui">Neu installiert? → Laden</b>. Antippen und die Sicherung auswählen, aus <i>Dokumente/Farbkalender</i> oder aus Telegram. Findet die App die Sicherung selbst, reicht <b class="ui">Wiederherstellen</b>.</p></details>
+  <div class="note warn"><b>Bitte die App nicht deinstallieren.</b> Dabei werden die Termine in der App gelöscht. Die Sicherung im Ordner <i>Dokumente/Farbkalender</i> bleibt zwar, aber schick vorher sicherheitshalber eine frische Sicherung an dich selbst.</div>
 
   <h2 id="hilfe">Wenn etwas hakt</h2>
   <details><summary>Der Download startet nicht</summary><p>Die Seite ist vermutlich in Telegram geöffnet. Oben rechts <i>⋮ → Im Browser öffnen</i> und den Knopf nochmal tippen.</p></details>
   <details><summary>Erinnerungen kommen zu spät oder gar nicht</summary><p>Abschnitt 2 nochmal prüfen: Autostart an, Akkusparmodus „Keine Einschränkungen", Benachrichtigungen erlaubt. In der App unter ⚙︎ sollte bei <i>Status</i> „Erlaubt" stehen und bei <i>Pünktliche Alarme</i> ein Haken.</p></details>
   <details><summary>Ich habe aus Versehen „Nicht zulassen" gedrückt</summary><p>In der App ⚙︎ → bei <i>Benachrichtigungen</i> auf <i>Erlauben</i> tippen. Tut sich nichts: App-Info → Benachrichtigungen → einschalten.</p></details>
-  <details><summary>„App nicht installiert" beim Update</summary><p>Sicherung machen (siehe oben), alte App deinstallieren, neue installieren, Sicherung importieren. Und Kai Bescheid geben.</p></details>
+  <details><summary>„App nicht installiert" beim Update</summary><p>⚙︎ → Sicherung → <i>Teilen</i> (an dich selbst), alte App deinstallieren, neue installieren, oben <i>Laden</i> tippen und die Sicherung auswählen. Und Kai Bescheid geben.</p></details>
 </main>
 </body>
 </html>

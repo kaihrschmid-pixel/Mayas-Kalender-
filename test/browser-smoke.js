@@ -100,6 +100,37 @@ const seed = () => {
     if ((await p.evaluate(() => window.__farbkalender.S.events.find((e) => e.id === 'a').exdates.length)) !== 1) errors.push('exdate not added');
     await ctx.close();
   }
+
+  // backup round trip: export .ics, start with an empty phone, restore via the banner
+  {
+    const ctx = await b.newContext({ ...devices['Pixel 7'] });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    await p.addInitScript((s) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', 1); localStorage.setItem('farbkalender.v1', JSON.stringify(s)); } }, seed());
+    await p.goto(url);
+    const before = await p.evaluate(() => { const f = window.__farbkalender; f.S.categories.push({ id: 'uni', name: 'Uni, Kurs; 📚', icon: '📚', color: '#123456' }); f.S.settings.allDayTime = '07:45'; return { text: f.backupText(), S: JSON.parse(JSON.stringify(f.S)) }; });
+    fs.writeFileSync(path.join(out, 'sicherung.ics'), before.text);
+    await p.evaluate(() => { localStorage.clear(); });
+    await p.reload();
+    await p.waitForTimeout(300);
+    await p.screenshot({ path: `${out}/7-wiederherstellen.png` });
+    if (!(await p.$('#b-import'))) errors.push('restore banner missing');
+    else {
+      await p.setInputFiles('#b-import', path.join(out, 'sicherung.ics'));
+      await p.waitForTimeout(400);
+      const after = await p.evaluate(() => JSON.parse(JSON.stringify(window.__farbkalender.S)));
+      const norm = (x) => JSON.stringify([...x].sort((a, c) => (a.id < c.id ? -1 : 1)));
+      if (norm(after.events) !== norm(before.S.events)) errors.push('events differ after restore');
+      if (norm(after.categories) !== norm(before.S.categories)) errors.push('categories differ after restore');
+      if (after.settings.allDayTime !== '07:45') errors.push('settings not restored');
+      if (await p.$('.bk-bar')) errors.push('banner still shown after restore');
+    }
+    await p.click('[data-act="settings"]');
+    await p.waitForTimeout(400);
+    await p.locator('.sec', { hasText: 'Sicherung ·' }).scrollIntoViewIfNeeded();
+    await p.screenshot({ path: `${out}/8-sicherung.png` });
+    await ctx.close();
+  }
   await b.close(); server.close();
   console.log(errors.length ? 'ERRORS:\n' + errors.join('\n') : 'smoke ok');
   process.exit(errors.length ? 1 : 0);

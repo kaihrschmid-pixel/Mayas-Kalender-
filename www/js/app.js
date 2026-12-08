@@ -58,6 +58,7 @@
   function save() {
     try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* storage unavailable: keep working in memory */ }
     scheduleSync();
+    scheduleBackup();
   }
   let syncT = null;
   function scheduleSync() {
@@ -119,6 +120,7 @@
         <button class="tab" role="tab" data-act="view" data-v="list" aria-selected="${ui.view === 'list'}">Liste</button>
       </div>
       ${ui.update ? `<a class="update-bar" href="${APK_URL}" target="_blank" rel="noopener">✨ Neue Version ${esc(ui.update)} – jetzt laden</a>` : ''}
+      ${backupBarHtml()}
       ${ui.view === 'month' ? monthHtml() + dayPanelHtml(ui.sel) : agendaHtml()}
       <button class="fab" data-act="new" aria-label="Neuer Termin">${ICON.plus}</button>`;
     void sel;
@@ -453,13 +455,14 @@
         <div class="row"><label for="s-hol" class="lab">Feiertage anzeigen</label><input type="checkbox" class="switch" id="s-hol" ${s.holidays ? 'checked' : ''}></div>
       </div>
 
-      <div class="sec"><h4>Daten · ${S.events.length} Termine</h4>
-        <p class="hint">Termine aus dem Xiaomi-/Google-Kalender übernehmen: dort als <b>.ics</b> exportieren und hier importieren.</p>
-        <div class="row"><label class="btn ghost" style="cursor:pointer">Importieren (.ics / Sicherung)<input type="file" id="s-import" class="sr" accept=".ics,.json,text/calendar,application/json"></label></div>
-        <div class="row"><span class="lab">Als Kalenderdatei (.ics)</span><button class="btn ghost" data-act="export-ics">Exportieren</button></div>
-        <div class="row"><span class="lab">Komplette Sicherung</span><button class="btn ghost" data-act="export-json">Sichern</button></div>
+      <div class="sec"><h4>Sicherung · ${S.events.length} Termine</h4>
+        <p class="hint">Die Sicherung ist eine ganz normale Kalenderdatei (.ics): Termine, Erinnerungen, Farben, Schriften, Rubriken und Einstellungen – alles drin. Jeder andere Kalender kann sie auch öffnen.</p>
+        ${FS() ? `<div class="row"><span class="lab">Automatisch in <b>Dokumente/Farbkalender</b></span><span>${bk.autoErr ? '⚠️ ging nicht' : bk.lastAuto ? '✅ ' + when(bk.lastAuto) : '–'}</span><button class="btn ghost" data-act="bk-now">Jetzt</button></div>` : ''}
+        <div class="row"><span class="lab">Sicherung verschicken<br><small>zuletzt: ${when(bk.lastShared)}</small></span><button class="btn primary" data-act="bk-share">Teilen</button></div>
+        <div class="row"><span class="lab">Sicherung oder Kalender laden (.ics)</span><label class="btn ghost" style="cursor:pointer">Importieren<input type="file" id="s-import" class="sr" accept=".ics,.json,text/calendar,application/json,*/*"></label></div>
+        <p class="hint">Termine aus dem Xiaomi-/Google-Kalender übernehmen: dort als <b>.ics</b> exportieren und hier importieren. Doppelte Termine werden übersprungen.</p>
       </div>
-      <p class="hint" style="text-align:center">Farbkalender · Daten bleiben nur auf diesem Gerät</p>
+      <p class="hint" style="text-align:center">Farbkalender · Deine Daten bleiben bei dir – auf dem Handy und in deinen Sicherungen</p>
     </div>`;
   }
 
@@ -476,28 +479,112 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
+  /** Imports a .ics (own backup or foreign calendar) or an old JSON backup. Returns the number of events taken over. */
   function importText(name, text) {
-    let added = 0;
-    if (/^\s*\{/.test(text)) {
+    let n = 0;
+    const upsertCat = (c) => { const i = S.categories.findIndex((x) => x.id === c.id); if (i >= 0) S.categories[i] = c; else S.categories.push(c); };
+    const upsertEv = (ev) => { const i = S.events.findIndex((x) => x.id === ev.id); if (i >= 0) S.events[i] = ev; else S.events.push(ev); n++; };
+    if (/^\s*\{/.test(text)) { // JSON backups of older versions
       const d = JSON.parse(text);
-      for (const c of d.categories || []) if (!S.categories.some((x) => x.id === c.id)) S.categories.push(c);
-      for (const e of d.events || []) {
-        const ev = K.normalizeEvent(e);
-        const i = S.events.findIndex((x) => x.id === ev.id);
-        if (i >= 0) S.events[i] = ev; else { S.events.push(ev); added++; }
-      }
+      (d.categories || []).forEach(upsertCat);
+      (d.events || []).map(K.normalizeEvent).forEach(upsertEv);
       if (d.settings) Object.assign(S.settings, d.settings);
     } else {
-      const key = (e) => [e.title, e.startDay, e.allDay ? '' : e.startTime].join('|');
-      const have = new Set(S.events.map(key));
-      for (const ev of K.parseICS(text)) {
-        if (have.has(key(ev))) continue;
-        if (!ev.reminders.length) ev.reminders = (ev.allDay ? S.settings.defaultAllDayReminders : S.settings.defaultReminders).slice();
-        S.events.push(ev); have.add(key(ev)); added++;
+      const full = K.parseICSFull(text);
+      if (full.own) { // our own backup: restore everything exactly
+        Object.values(full.categories).forEach(upsertCat);
+        full.events.forEach(upsertEv);
+        if (full.settings) Object.assign(S.settings, full.settings);
+      } else {
+        const key = (e) => [e.title, e.startDay, e.allDay ? '' : e.startTime].join('|');
+        const have = new Set(S.events.map(key));
+        for (const ev of full.events) {
+          if (have.has(key(ev))) continue;
+          if (!ev.reminders.length) ev.reminders = (ev.allDay ? S.settings.defaultAllDayReminders : S.settings.defaultReminders).slice();
+          S.events.push(ev); have.add(key(ev)); n++;
+        }
       }
     }
     save();
-    return added;
+    return n;
+  }
+
+  // ---------- backup ----------
+  // The backup is a normal .ics calendar file (any calendar app can import it). Categories, settings and
+  // styling ride along in X-FARBKALENDER properties, so re-importing it here restores everything exactly.
+  const BK_KEY = 'farbkalender.backup';
+  const BK_DIR = 'Farbkalender', BK_FILE = 'farbkalender-sicherung.ics', BK_KEEP = 10;
+  const bk = (() => { try { return JSON.parse(localStorage.getItem(BK_KEY)) || {}; } catch (e) { return {}; } })();
+  if (!bk.since) bk.since = Date.now();
+  const saveBk = () => { try { localStorage.setItem(BK_KEY, JSON.stringify(bk)); } catch (e) { /* ignore */ } };
+  saveBk();
+  const FS = () => (N.isNative() && window.Capacitor.Plugins.Filesystem) || null;
+  function backupText() {
+    const { askedNotify, ...settings } = S.settings; void askedNotify;
+    return K.toICS(S.events, catMap(), settings);
+  }
+  const backupName = () => `farbkalender-sicherung-${today()}.ics`;
+  let bkT = null;
+  function scheduleBackup() { if (FS()) { clearTimeout(bkT); bkT = setTimeout(autoBackup, 2500); } }
+  /** Writes Dokumente/Farbkalender/farbkalender-sicherung.ics (+ one dated copy per day, the last BK_KEEP kept). */
+  async function autoBackup() {
+    const fs = FS();
+    if (!fs || !S.events.length) return;
+    clearTimeout(bkT);
+    const data = backupText();
+    const write = (path) => fs.writeFile({ path, data, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true });
+    try {
+      try { await write(`${BK_DIR}/${bk.file || BK_FILE}`); } catch (e) {
+        // After a reinstall Android no longer lets us overwrite the old file: continue in a new one.
+        bk.file = `farbkalender-sicherung-${today()}-${Date.now() % 100000}.ics`;
+        await write(`${BK_DIR}/${bk.file}`);
+      }
+      if (bk.lastSnap !== today()) {
+        try {
+          await write(`${BK_DIR}/Verlauf/${backupName()}`);
+          bk.lastSnap = today();
+          const files = ((await fs.readdir({ path: `${BK_DIR}/Verlauf`, directory: 'DOCUMENTS' })).files || [])
+            .map((f) => (typeof f === 'string' ? f : f.name)).filter((f) => /^farbkalender-sicherung-\d{4}-\d{2}-\d{2}\.ics$/.test(f)).sort();
+          for (const f of files.slice(0, -BK_KEEP)) await fs.deleteFile({ path: `${BK_DIR}/Verlauf/${f}`, directory: 'DOCUMENTS' }).catch(() => {});
+        } catch (e) { /* the daily copy is a bonus */ }
+      }
+      bk.lastAuto = Date.now(); bk.autoErr = null;
+    } catch (e) { bk.autoErr = String((e && e.message) || e).slice(0, 120); }
+    saveBk();
+  }
+  /** On a fresh install: look for the automatic backup left behind by an earlier installation. */
+  async function findOldBackup() {
+    const fs = FS();
+    if (!fs || S.events.length) return;
+    try {
+      const r = await fs.readFile({ path: `${BK_DIR}/${BK_FILE}`, directory: 'DOCUMENTS', encoding: 'utf8' });
+      const text = typeof r.data === 'string' ? r.data : await r.data.text();
+      const full = K.parseICSFull(text);
+      if (full.own && full.events.length) { ui.found = { text, count: full.events.length }; render(); }
+    } catch (e) { /* not there or not readable (Android 11+ after reinstall) -> the banner offers the file picker */ }
+  }
+  async function shareBackup() {
+    await saveFile(backupName(), backupText(), 'text/calendar');
+    bk.lastShared = Date.now(); bk.snooze = null; saveBk();
+  }
+  const DAY = 864e5;
+  /** Banner on the main screen: restore offer on an empty calendar, otherwise a monthly reminder to send a copy away. */
+  function backupBarHtml() {
+    if (!S.events.length && !bk.noRestore) {
+      return ui.found
+        ? `<div class="bk-bar"><span>💾 Sicherung gefunden: ${ui.found.count} Termin${ui.found.count === 1 ? "" : "e"}</span><button class="btn primary" data-act="bk-restore-found">Wiederherstellen</button><button class="bk-x" data-act="bk-no-restore" aria-label="Schließen">✕</button></div>`
+        : `<div class="bk-bar"><span>💾 Neu installiert? Hol deine Termine zurück.</span><label class="btn primary">Laden<input type="file" id="b-import" class="sr" accept=".ics,.json,text/calendar,application/json,*/*"></label><button class="bk-x" data-act="bk-no-restore" aria-label="Schließen">✕</button></div>`;
+    }
+    const last = Math.max(bk.lastShared || 0, bk.since || 0);
+    if (S.events.length >= 5 && Date.now() - last > 30 * DAY && Date.now() > (bk.snooze || 0)) {
+      return `<div class="bk-bar"><span>💾 Zeit für die monatliche Sicherung – einmal verschicken (z.\u00a0B. per Telegram an dich selbst).</span><button class="btn primary" data-act="bk-share">Teilen</button><button class="bk-x" data-act="bk-snooze" aria-label="Später">Später</button></div>`;
+    }
+    return '';
+  }
+  function when(ts) {
+    if (!ts) return 'noch nie';
+    const d = new Date(ts), day = K.ymd(d);
+    return (day === today() ? 'heute' : day === K.addDays(today(), -1) ? 'gestern' : `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`) + `, ${K.hm(d)}`;
   }
 
   // ---------- updates ----------
@@ -689,8 +776,14 @@
       case 'fb-copy':
         try { await navigator.clipboard.writeText(feedbackText()); toast('Kopiert – jetzt z. B. in Telegram einfügen'); } catch (err) { toast('Kopieren ging nicht'); }
         break;
-      case 'export-ics': await saveFile('farbkalender.ics', K.toICS(S.events, catMap()), 'text/calendar'); break;
-      case 'export-json': await saveFile(`farbkalender-sicherung-${today()}.json`, JSON.stringify({ app: 'farbkalender', version: 1, ...S }, null, 1), 'application/json'); break;
+      case 'bk-share': try { await shareBackup(); } catch (err) { toast('Teilen ging nicht'); } render(); if (stack.length) refreshSheet(); break;
+      case 'bk-snooze': bk.snooze = Date.now() + 7 * DAY; saveBk(); render(); break;
+      case 'bk-no-restore': bk.noRestore = true; saveBk(); render(); break;
+      case 'bk-restore-found': {
+        const n = importText('', ui.found.text); ui.found = null;
+        toast(`${n} Termine wiederhergestellt 🎉`); render(); break;
+      }
+      case 'bk-now': await autoBackup(); toast(bk.autoErr ? 'Sicherung ging nicht: ' + bk.autoErr : 'Gesichert ✅'); refreshSheet(); break;
     }
   });
 
@@ -743,10 +836,13 @@
       case 's-mon': S.settings.weekStartsMonday = t.checked; save(); render(); break;
       case 's-hol': S.settings.holidays = t.checked; save(); render(); break;
       case 's-adt': if (t.value) { S.settings.allDayTime = t.value; save(); refreshSheet(); } break;
-      case 's-import': {
+      case 's-import': case 'b-import': {
         const f = t.files && t.files[0];
         if (!f) break;
-        try { const n = importText(f.name, await f.text()); toast(`${n} Termin${n === 1 ? '' : 'e'} importiert`); render(); refreshSheet(); } catch (err) { toast('Datei konnte nicht gelesen werden'); }
+        try {
+          const n = importText(f.name, await f.text());
+          toast(n ? `${n} Termin${n === 1 ? '' : 'e'} übernommen` : 'Keine neuen Termine in der Datei'); render(); refreshSheet();
+        } catch (err) { toast('Datei konnte nicht gelesen werden'); }
         break;
       }
     }
@@ -786,7 +882,9 @@
   document.addEventListener('click', (e) => { if (suppressClick) { suppressClick = false; if (e.target.closest('.cell')) e.stopPropagation(); } }, true);
 
   window.addEventListener('resize', () => { if (ui.view === 'month' && !stack.length) render(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (!stack.length) render(); scheduleSync(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) { if (!stack.length) render(); scheduleSync(); } else if (bkT) autoBackup();
+  });
 
   // ---------- start ----------
   N.init((eventId, day) => {
@@ -797,5 +895,7 @@
   scheduleSync();
   checkUpdate().then((u) => { if (u && !stack.length) render(); });
   if (N.isNative()) maybeAskNotify();
-  window.__farbkalender = { S, render, importText }; // for tests
+  findOldBackup();
+  if (FS() && S.events.length && bk.lastSnap !== today()) setTimeout(autoBackup, 4000);
+  window.__farbkalender = { S, render, importText, backupText, bk }; // for tests
 })();

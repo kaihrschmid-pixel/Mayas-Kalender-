@@ -50,8 +50,22 @@ Testen: in der App **⚙︎** → **Test-Erinnerung · Senden**. Nach ein paar S
 Gibt es eine neue Version, zeigt die App oben **„Neue Version – jetzt laden"**. Antippen, öffnen,
 **Aktualisieren**. Deine Termine bleiben erhalten. (Oder unter **⚙︎ → App-Version → Nach Update suchen**.)
 
-> ⚠️ **Bitte die App nicht deinstallieren**, dabei werden alle Termine gelöscht. Falls es doch nötig ist,
-> vorher **⚙︎ → Komplette Sicherung · Sichern** und die Datei z. B. an dich selbst in Telegram schicken.
+### 💾 Sicherung
+
+Die App sichert deine Termine **automatisch** in den Ordner **Dokumente/Farbkalender** auf deinem Handy
+(dazu eine Kopie pro Tag in *Verlauf*, die letzten 10 bleiben). Die Sicherung ist eine ganz normale
+Kalenderdatei (**.ics**) mit allem drin: Termine, Erinnerungen, Farben, Schriften, Rubriken, Einstellungen.
+
+Einmal im Monat erinnert dich die App: **💾 Zeit für die monatliche Sicherung → Teilen** und die Datei
+z. B. in Telegram an dich selbst schicken. Dann ist sie auch sicher, wenn das Handy kaputtgeht.
+Jederzeit auch unter **⚙︎ → Sicherung → Teilen**.
+
+**Termine zurückholen:** Nach einer Neuinstallation zeigt die App oben **„Neu installiert? → Laden"**.
+Antippen und die Sicherung auswählen (aus *Dokumente/Farbkalender* oder aus Telegram). Findet die App die
+Sicherung selbst, reicht **Wiederherstellen**.
+
+> ⚠️ Beim Deinstallieren werden die Termine in der App gelöscht. Die Sicherung in *Dokumente/Farbkalender*
+> bleibt. Schick vorher trotzdem kurz eine frische Sicherung an dich selbst (⚙︎ → Sicherung → Teilen).
 
 ### Wenn etwas hakt
 
@@ -59,8 +73,8 @@ Gibt es eine neue Version, zeigt die App oben **„Neue Version – jetzt laden"
   *Status* „Erlaubt" stehen.
 - **Aus Versehen „Nicht zulassen" gedrückt:** ⚙︎ → Benachrichtigungen → **Erlauben**. Tut sich nichts:
   App-Info → Benachrichtigungen → einschalten.
-- **„App nicht installiert" beim Update:** Sicherung machen, alte App deinstallieren, neue installieren,
-  Sicherung importieren. Und Kai Bescheid geben.
+- **„App nicht installiert" beim Update:** ⚙︎ → Sicherung → Teilen (an dich selbst), alte App
+  deinstallieren, neue installieren, oben **Laden** tippen und die Sicherung auswählen. Und Kai Bescheid geben.
 
 ---
 

@@ -95,3 +95,21 @@ test('parses a typical Google/Xiaomi export', () => {
   assert.equal(b.startTime, '14:30'); assert.equal(b.endTime, '15:15'); assert.equal(b.notes, 'lange Notiz');
   assert.equal(b.repeat.until, '2027-02-03');
 });
+
+test('ICS is a lossless full backup: categories, settings, ids, emoji', () => {
+  const cats = { sport: { id: 'sport', name: 'Sport 🏃‍♀️, Yoga; usw.', icon: '🧘', color: '#4caf50' }, arzt: { id: 'arzt', name: 'Arzt', icon: '🩺', color: '#f44336' } };
+  const settings = { defaultReminders: [10, 60], allDayTime: '08:30', weekStart: 1, theme: 'dark' };
+  const e = ev({ id: 'abc123', title: '🎂🎉 Geburtstag '.repeat(8), notes: 'Pfad C:\\neu\nZeile 2', categoryId: 'sport', startDay: '2027-01-02', startTime: '10:00', endTime: '11:00' });
+  const text = K.toICS([e], cats, settings);
+  for (const line of text.split('\r\n')) assert.ok(Buffer.byteLength(line, 'utf8') <= 75, 'line too long: ' + line);
+  assert.ok(!text.includes('\uFFFD'));
+  const full = K.parseICSFull(text);
+  assert.equal(full.own, true);
+  assert.deepEqual(full.categories, cats);
+  assert.deepEqual(full.settings, settings);
+  const back = full.events[0];
+  assert.equal(back.id, 'abc123'); assert.equal(back.title, e.title); assert.equal(back.notes, e.notes);
+  // foreign files never reuse ids
+  const foreign = K.parseICSFull(['BEGIN:VCALENDAR', 'PRODID:-//Google//DE', 'BEGIN:VEVENT', 'UID:xyz@google.com', 'DTSTART:20270101T100000', 'SUMMARY:A', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'));
+  assert.equal(foreign.own, false); assert.notEqual(foreign.events[0].id, 'xyz@google.com');
+});

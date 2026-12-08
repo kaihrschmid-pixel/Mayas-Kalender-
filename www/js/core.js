@@ -227,7 +227,7 @@
   const RED_HOLIDAYS = new Set(['Neujahr', 'Karfreitag', 'Ostermontag', 'Tag der Arbeit', 'Christi Himmelfahrt', 'Pfingstmontag', 'Tag der Dt. Einheit', '1. Weihnachtstag', '2. Weihnachtstag']);
 
   // ---------- iCalendar ----------
-  function icsUnescape(s) { return s.replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1'); }
+  function icsUnescape(s) { return s.replace(/\\([nN,;\\])/g, (m, c) => (c === 'n' || c === 'N' ? '\n' : c)); }
   function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1'); }
 
   function parseIcsDate(value, params) {
@@ -248,9 +248,14 @@
   }
 
   /** Parses VEVENTs out of an .ics text. Returns normalized events (BYDAY rules are simplified to the base frequency). */
-  function parseICS(text) {
+  function parseICS(text) { return parseICSFull(text).events; }
+
+  /** Full parse: events plus our calendar-level extras (categories, settings) when the file comes from this app. */
+  function parseICSFull(text) {
     const lines = text.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
     const events = [];
+    const categories = {};
+    let settings = null, own = false;
     let cur = null, inAlarm = false;
     for (const line of lines) {
       const idx = line.indexOf(':');
@@ -260,7 +265,12 @@
       const params = pp.join(';');
       const key = name.toUpperCase();
       if (key === 'BEGIN' && value.toUpperCase() === 'VEVENT') { cur = { reminders: [], exdates: [] }; continue; }
-      if (!cur) continue;
+      if (!cur) {
+        if (key === 'PRODID' && /Farbkalender/i.test(value)) own = true;
+        else if (key === 'X-FARBKALENDER-RUBRIK') { try { const c = JSON.parse(icsUnescape(value)); if (c && c.id) categories[c.id] = c; } catch (e) { /* ignore */ } }
+        else if (key === 'X-FARBKALENDER-EINSTELLUNGEN') { try { settings = JSON.parse(icsUnescape(value)); } catch (e) { /* ignore */ } }
+        continue;
+      }
       if (key === 'BEGIN' && value.toUpperCase() === 'VALARM') { inAlarm = true; continue; }
       if (key === 'END' && value.toUpperCase() === 'VALARM') { inAlarm = false; continue; }
       if (key === 'END' && value.toUpperCase() === 'VEVENT') { events.push(cur); cur = null; continue; }
@@ -271,7 +281,8 @@
         }
         continue;
       }
-      if (key === 'SUMMARY') cur.title = icsUnescape(value);
+      if (key === 'UID') cur.uid = icsUnescape(value);
+      else if (key === 'SUMMARY') cur.title = icsUnescape(value);
       else if (key === 'LOCATION') cur.location = icsUnescape(value);
       else if (key === 'DESCRIPTION') cur.notes = icsUnescape(value);
       else if (key === 'DTSTART') cur.dtstart = parseIcsDate(value, params);
@@ -305,18 +316,35 @@
           ev.repeat.until = last;
         }
       }
+      if (r.uid && own) ev.id = r.uid.replace(/@farbkalender$/, '');
       if (r.extra) Object.assign(ev, { categoryId: r.extra.categoryId || null, color: r.extra.color || null, style: r.extra.style || {} });
       out.push(normalizeEvent(ev));
+    }
+    return { events: out, categories, settings, own };
+  }
+
+  /** Folds a content line at 75 octets without splitting UTF-8 characters (emoji stay intact). */
+  function foldLine(l) {
+    const enc = (ch) => { const c = ch.codePointAt(0); return c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4; };
+    let out = '', n = 0, max = 75;
+    for (const ch of l) {
+      const b = enc(ch);
+      if (n + b > max) { out += '\r\n '; n = 1; max = 75; }
+      out += ch; n += b;
     }
     return out;
   }
 
-  function toICS(events, categories = {}) {
+  /** Writes events as standard iCalendar. Our extras (categories, settings, styling) travel in X- properties,
+   *  which other calendar apps ignore – so the file is both a normal calendar and a lossless backup. */
+  function toICS(events, categories = {}, settings = null) {
     const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
     const d8 = (day) => day.replace(/-/g, '');
-    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Farbkalender//DE', 'CALSCALE:GREGORIAN'];
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Farbkalender//DE', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Farbkalender'];
+    for (const c of Object.values(categories)) L.push('X-FARBKALENDER-RUBRIK:' + icsEscape(JSON.stringify(c)));
+    if (settings) L.push('X-FARBKALENDER-EINSTELLUNGEN:' + icsEscape(JSON.stringify(settings)));
     for (const ev of events) {
-      L.push('BEGIN:VEVENT', 'UID:' + ev.id + '@farbkalender', 'DTSTAMP:' + stamp, 'SUMMARY:' + icsEscape(ev.title));
+      L.push('BEGIN:VEVENT', 'UID:' + icsEscape(String(ev.id).includes('@') ? ev.id : ev.id + '@farbkalender'), 'DTSTAMP:' + stamp, 'SUMMARY:' + icsEscape(ev.title));
       if (ev.allDay) L.push('DTSTART;VALUE=DATE:' + d8(ev.startDay), 'DTEND;VALUE=DATE:' + d8(addDays(ev.endDay, 1)));
       else L.push('DTSTART:' + d8(ev.startDay) + 'T' + ev.startTime.replace(':', '') + '00', 'DTEND:' + d8(ev.endDay) + 'T' + ev.endTime.replace(':', '') + '00');
       if (ev.location) L.push('LOCATION:' + icsEscape(ev.location));
@@ -332,8 +360,7 @@
       L.push('END:VEVENT');
     }
     L.push('END:VCALENDAR');
-    // fold lines longer than 75 octets-ish (characters is fine for our purposes)
-    return L.map((l) => { let o = ''; while (l.length > 74) { o += l.slice(0, 74) + '\r\n '; l = l.slice(74); } return o + l; }).join('\r\n') + '\r\n';
+    return L.map(foldLine).join('\r\n') + '\r\n';
   }
 
   return {
@@ -342,6 +369,6 @@
     reminderLabel, notifId, upcomingNotifications,
     MONTHS, WD_LONG, WD_SHORT, formatDay, repeatLabel,
     easter, holidays, RED_HOLIDAYS,
-    parseICS, toICS, parseDuration,
+    parseICS, parseICSFull, toICS, parseDuration,
   };
 });

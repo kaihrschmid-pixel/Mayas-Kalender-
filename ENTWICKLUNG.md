@@ -22,3 +22,25 @@ Jeder Push auf `main` baut die APK, signiert sie (Repo-Secret `KEYSTORE_PASSWORD
 legt ein Release `v1.<Nummer>` an. Der Link
 `https://github.com/kaihrschmid-pixel/Mayas-Kalender-/releases/latest/download/Farbkalender.apk`
 zeigt immer auf die neueste Version; die App meldet neue Versionen selbst.
+
+## Sicherungsformat
+
+Die Sicherung ist reines iCalendar (`.ics`, RFC 5545) – jede Kalender-App kann sie importieren. Was es dort
+nicht gibt, steckt in `X-`-Eigenschaften, die fremde Apps laut Standard ignorieren:
+
+| Eigenschaft | Ebene | Inhalt |
+|---|---|---|
+| `X-FARBKALENDER-RUBRIK` | VCALENDAR (je Rubrik) | JSON `{id,name,icon,color}` |
+| `X-FARBKALENDER-EINSTELLUNGEN` | VCALENDAR | JSON der Einstellungen |
+| `X-FARBKALENDER` | VEVENT | JSON `{categoryId,color,style}` |
+| `UID` | VEVENT | `<id>@farbkalender` – beim Wiederherstellen wird die ID übernommen |
+
+Alles andere (Titel, Zeiten, Ort, Notizen, Wiederholung, Ausnahmen, beliebig viele `VALARM`) steht in
+Standardfeldern. `parseICSFull()` erkennt eigene Dateien an `PRODID:-//Farbkalender//DE` und stellt dann
+Rubriken, Einstellungen und IDs exakt wieder her; fremde Dateien werden wie bisher zusammengeführt.
+Zeilen werden nach 75 Byte gefaltet, ohne UTF-8-Zeichen (Emoji) zu zerschneiden.
+
+Auto-Sicherung (nur App): 2,5 s nach jeder Änderung → `Dokumente/Farbkalender/farbkalender-sicherung.ics`,
+plus eine Tageskopie in `Verlauf/` (10 behalten). Nach Neuinstallation darf Android 11+ die alte Datei
+weder lesen noch überschreiben → die App schreibt in eine neue Datei und bietet zum Wiederherstellen den
+Dateiauswahl-Dialog an. Alte JSON-Sicherungen werden weiterhin importiert.
