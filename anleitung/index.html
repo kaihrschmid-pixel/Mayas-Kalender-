@@ -47,11 +47,12 @@ b.ui{font-weight:600;background:var(--bg);border:1px solid var(--line);border-ra
 .mock .btns{display:flex;justify-content:flex-end;gap:18px;margin-top:10px;font-weight:600;color:var(--blue)}
 .mock .btns span:first-child{color:var(--muted)}
 .mock .hl{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
+.mock .pill-hl{flex:none;background:var(--blue);color:#fff;font-weight:600;font-size:13px;padding:5px 12px;border-radius:14px}
 .file{display:flex;gap:12px;align-items:center}
 .file i{flex:none;width:38px;height:44px;border-radius:6px;background:#3ddc84;color:#fff;font:700 11px/44px system-ui;text-align:center;font-style:normal}
 .note{border-left:4px solid var(--blue);background:var(--blue-soft);padding:12px 14px;border-radius:0 12px 12px 0;margin:14px 0}
 .warn{border-left-color:var(--red);background:light-dark(#fdecec,#2e1a1c)}
-.dots{display:flex;gap:5px;justify-content:center;margin-top:3px}
+.dots{display:inline-flex;gap:4px;margin:0 2px 0 6px;vertical-align:middle}
 .dots i{width:6px;height:6px;border-radius:3px}
 details{background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:8px}
 summary{cursor:pointer;font-weight:600;min-height:28px}
@@ -65,65 +66,52 @@ a{color:var(--blue)}
 <main>
   <div class="hero">
     <svg viewBox="0 0 108 108" role="img" aria-label="Farbkalender-Symbol"><rect width="108" height="108" rx="24" fill="#2F7CF6"/><g transform="translate(54 54) scale(1.32) translate(-54 -54)"><rect x="27" y="31" width="54" height="50" rx="9" fill="#fff"/><path d="M27 40a9 9 0 0 1 9-9h36a9 9 0 0 1 9 9v5H27z" fill="#FFD166"/><rect x="38" y="25" width="5" height="12" rx="2.5" fill="#fff"/><rect x="65" y="25" width="5" height="12" rx="2.5" fill="#fff"/><rect x="34" y="51" width="26" height="7" rx="3.5" fill="#F06292"/><rect x="34" y="61" width="38" height="7" rx="3.5" fill="#26A69A"/><rect x="34" y="71" width="20" height="5.5" rx="2.75" fill="#FB8C00"/><circle cx="69" cy="54.5" r="4" fill="#8E24AA"/></g></svg>
-    <div><span class="who">Farbkalender</span><h1>Dein neuer Kalender, in 5 Minuten auf dem Handy</h1></div>
+    <div><span class="who">Farbkalender</span><h1>Dein neuer Kalender, in ein paar Minuten auf dem Handy</h1></div>
   </div>
-  <p class="lead">Aufgeräumt wie der Xiaomi-Kalender, aber mit beliebig vielen Erinnerungen, Farben, Schriften und Icons. Die App kommt nicht aus dem Play Store, sondern von Kai. Darum fragt dein Handy ein paar Mal nach, ob das in Ordnung ist. Das ist es.</p>
-  <a class="dl" href="https://github.com/kaihrschmid-pixel/Mayas-Kalender-/releases/latest/download/Farbkalender.apk">⬇️ Farbkalender herunterladen <small>ca. 1,5 MB</small></a>
+  <p class="lead">Aufgeräumt wie der Xiaomi-Kalender, aber mit beliebig vielen Erinnerungen, Farben, Schriften und Icons. Die App kommt nicht aus dem Play Store, sondern von Kai. Darum fragt dein Handy beim Installieren ein paar Mal nach, ob das in Ordnung ist. Das ist es.</p>
+  <a class="dl" href="https://github.com/kaihrschmid-pixel/Mayas-Kalender-/releases/latest/download/Farbkalender.apk">⬇️ Farbkalender herunterladen <small>ca. 1,4 MB</small></a>
   <p class="url">Auf dem Handy antippen. Projektseite: <a href="https://github.com/kaihrschmid-pixel/Mayas-Kalender-">github.com/kaihrschmid-pixel/Mayas-Kalender-</a></p>
-  <nav class="toc" aria-label="Abschnitte"><a href="#installieren">Installieren</a><a href="#einrichten">Einrichten</a><a href="#loslegen">Loslegen</a><a href="#updates">Updates</a><a href="#hilfe">Wenn etwas hakt</a></nav>
+  <nav class="toc" aria-label="Abschnitte"><a href="#installieren">Installieren</a><a href="#einrichten">Einrichten</a><a href="#loslegen">Loslegen</a><a href="#sicherung">Sicherung</a><a href="#hilfe">Wenn etwas hakt</a></nav>
 
   <h2 id="installieren">1 · Installieren</h2>
   <ol class="steps">
-    <li><h3>Download bestätigen</h3>
-      <p>Tippe oben auf <b class="ui">Farbkalender herunterladen</b>. Fragt der Browser, ob die Datei schädlich sein kann: <b class="ui">Trotzdem herunterladen</b>.</p>
-      <div class="mock" aria-hidden="true"><div class="t">Datei trotzdem herunterladen?</div><div class="small">Diese Art von Datei kann schädlich sein.</div><div class="btns"><span>Abbrechen</span><span class="hl">Trotzdem herunterladen</span></div></div>
-      <p class="small" style="margin-top:12px">Hast du diese Seite in Telegram geöffnet und nichts passiert: oben rechts <b class="ui">⋮</b> → <b class="ui">Im Browser öffnen</b> und nochmal tippen.</p></li>
-    <li><h3>Datei öffnen</h3>
-      <p>Unten auf <b class="ui">Öffnen</b> tippen. Ist der Hinweis schon weg: in der Benachrichtigung oder unter <i>Downloads</i> auf <b>Farbkalender.apk</b>.</p>
-      <div class="mock" aria-hidden="true"><div class="file"><i>APK</i><div><div class="t" style="margin:0">Farbkalender.apk</div><div class="small">Download abgeschlossen · <b style="color:var(--blue)">Öffnen</b></div></div></div></div></li>
-    <li><h3>Installation erlauben</h3>
-      <p>Beim ersten Mal sagt das Handy, dass der Browser keine Apps installieren darf. Tippe auf <b class="ui">Einstellungen</b>, schalte <b class="ui">Von dieser Quelle zulassen</b> ein und geh zurück.</p>
+    <li><h3>Herunterladen</h3>
+      <p>Oben auf <b class="ui">Farbkalender herunterladen</b> tippen. Warnt der Browser, die Datei könnte schädlich sein: <b class="ui">Trotzdem herunterladen</b>.</p>
+      <p class="small">Passiert nichts, ist die Seite vermutlich in Telegram geöffnet: oben rechts <b class="ui">⋮</b> → <b class="ui">Im Browser öffnen</b> und nochmal tippen.</p></li>
+    <li><h3>Öffnen</h3>
+      <p>Unten auf <b class="ui">Öffnen</b> tippen. Ist der Hinweis schon weg: in den Benachrichtigungen oder unter <i>Downloads</i> auf <b>Farbkalender.apk</b>.</p></li>
+    <li><h3>Installieren erlauben</h3>
+      <p>Nur beim ersten Mal: Das Handy meldet, dass der Browser keine Apps installieren darf. <b class="ui">Einstellungen</b> → <b class="ui">Von dieser Quelle zulassen</b> einschalten → zurück.</p>
       <div class="mock" aria-hidden="true"><div class="t">Unbekannte Apps installieren</div><div class="row"><span>Chrome<br><span class="small">Von dieser Quelle zulassen</span></span><span class="sw hl"></span></div></div></li>
-    <li><h3>Warnungen bestätigen</h3>
-      <p>Xiaomi prüft die App kurz und meldet vielleicht <i>nicht geprüft</i> oder <i>unbekannte App</i>. Warte den Countdown ab und tippe auf <b class="ui">Trotzdem installieren</b> (manchmal erst ein Häkchen setzen). Kommt auch Google Play Protect: <b class="ui">Weitere Details</b> → <b class="ui">Trotzdem installieren</b>.</p>
+    <li><h3>Trotzdem installieren</h3>
+      <p>Xiaomi prüft die App und nennt sie vielleicht <i>unbekannt</i>. Countdown abwarten, falls nötig das Häkchen setzen, dann <b class="ui">Trotzdem installieren</b>. Fragt auch Google Play Protect: <b class="ui">Weitere Details</b> → <b class="ui">Trotzdem installieren</b>.</p>
       <div class="mock" aria-hidden="true"><div class="t">App nicht geprüft</div><div class="small">Diese App stammt aus einer unbekannten Quelle.</div><div class="btns"><span>Abbrechen</span><span class="hl">Trotzdem installieren</span></div></div>
-      <p class="small" style="margin-top:12px">Die App enthält keine Werbung und schickt keine Daten weg. Alle Termine bleiben auf deinem Handy.</p></li>
-    <li><h3>Öffnen und Benachrichtigungen zulassen</h3>
-      <p>Nach der Installation auf <b class="ui">Öffnen</b> tippen. Fragt die App nach Benachrichtigungen: <b class="ui">Zulassen</b>. Ohne das gibt es keine Erinnerungen.</p></li>
+      <p class="small" style="margin-top:12px">Die App enthält keine Werbung, und deine Termine bleiben auf deinem Handy.</p></li>
   </ol>
 
-  <h2 id="einrichten">2 · Einrichten, damit Erinnerungen sicher ankommen</h2>
-  <p>Xiaomi-Handys beenden Apps gern im Hintergrund, um Akku zu sparen. Zwei Schalter verhindern, dass dabei Erinnerungen verloren gehen.</p>
-  <ol class="steps">
-    <li><h3>Autostart einschalten</h3>
-      <p>Lange auf das Farbkalender-Symbol drücken → <b class="ui">ⓘ App-Info</b> → <b class="ui">Autostart</b> einschalten.</p>
-      <div class="mock" aria-hidden="true"><div class="t">Farbkalender</div><div class="row"><span>Autostart</span><span class="sw hl"></span></div><div class="row"><span>Benachrichtigungen</span><span class="sw"></span></div></div></li>
-    <li><h3>Akku-Einschränkung ausschalten</h3>
-      <p>Im selben Menü <b class="ui">Akkusparmodus</b> (oder <i>Energiesparmodus</i>) → <b class="ui">Keine Einschränkungen</b>.</p>
-      <p class="small">Je nach Handy heißen die Menüs minimal anders. Gemeint ist immer: „die App darf im Hintergrund laufen".</p></li>
-    <li><h3>Testen</h3>
-      <p>In der App oben rechts das <b class="ui">⚙︎ Zahnrad</b> → <b class="ui">Test-Erinnerung · Senden</b>. Nach ein paar Sekunden kommt eine Benachrichtigung. Dann passt alles.</p></li>
-  </ol>
+  <h2 id="einrichten">2 · Einrichten (macht die App mit dir)</h2>
+  <p>Beim ersten Öffnen zeigt die App eine kurze Liste. Tipp einfach bei jedem Punkt auf den blauen Knopf und bestätige, was das Handy fragt. Erledigtes bekommt einen Haken.</p>
+  <div class="mock" aria-hidden="true">
+    <div class="row"><span>✓ Benachrichtigungen</span><span class="small">Erledigt</span></div>
+    <div class="row"><span>🔋 Im Hintergrund erlauben</span><span class="pill-hl">Erlauben</span></div>
+    <div class="row"><span>🚀 Autostart (Xiaomi)</span><span class="pill-hl">Öffnen</span></div>
+  </div>
+  <p class="small" style="margin-top:12px">Bei <b>Autostart</b> öffnet sich eine Liste mit Apps. Dort bei <b>Farbkalender</b> den Schalter einschalten, zurückgehen und <b class="ui">Ist an</b> tippen. Zum Schluss <b class="ui">Test-Erinnerung</b>: Kommt sie, passt alles. Die Liste findest du später wieder unter <b class="ui">⚙︎</b> ganz oben.</p>
 
   <h2 id="loslegen">3 · Loslegen</h2>
-  <div class="note"><b>＋</b> unten rechts legt einen neuen Termin an. Dort kannst du beliebig viele Erinnerungen, eine Farbe, eine Schriftart und eine Rubrik mit Icon wählen. Im Monat ist jeder Termin ein farbiger Punkt<span class="dots" aria-hidden="true"><i style="background:#F06292"></i><i style="background:#FB8C00"></i><i style="background:#26A69A"></i></span>Lange auf einen Tag drücken legt direkt dort einen Termin an. Unter <b class="ui">⚙︎</b> → <b class="ui">Rubriken</b> legst du eigene Rubriken mit Icon und Farbe an.</div>
-  <details><summary>Alte Termine übernehmen</summary><p>Wenn dein bisheriger Kalender mit Google verbunden ist: am Computer auf calendar.google.com → Zahnrad → <i>Importieren &amp; Exportieren</i> → <i>Exportieren</i>. Die ZIP entpacken, die <b>.ics</b>-Datei aufs Handy schicken (z. B. in Telegram an dich selbst) und im Farbkalender unter <b class="ui">⚙︎</b> → <b class="ui">Sicherung</b> → <b class="ui">Importieren</b> auswählen.</p></details>
-  <div class="note"><b>💬 Feedback an Kai:</b> <b class="ui">⚙︎</b> → <b class="ui">Feedback senden</b>. Kurz schreiben, was nicht klappt oder was du dir wünschst, dann <b class="ui">Telegram</b> antippen und an Kai schicken.</div>
+  <div class="note"><b>＋</b> unten rechts legt einen Termin an, mit beliebig vielen Erinnerungen, Farbe, Schrift und Rubrik. Im Monat ist jeder Termin ein farbiger Punkt<span class="dots" aria-hidden="true"><i style="background:#F06292"></i><i style="background:#FB8C00"></i><i style="background:#26A69A"></i></span>. Lange auf einen Tag drücken legt direkt dort einen Termin an. Eigene Rubriken: <b class="ui">⚙︎</b> → <b class="ui">Rubriken</b>.</div>
+  <div class="note"><b>💬 Feedback an Kai:</b> <b class="ui">⚙︎</b> → <b class="ui">Feedback senden</b> → schreiben → <b class="ui">Senden</b>. Kommt direkt bei Kai an.</div>
+  <details><summary>Alte Termine übernehmen</summary><p>Ist dein bisheriger Kalender mit Google verbunden: am Computer auf calendar.google.com → Zahnrad → <i>Importieren &amp; Exportieren</i> → <i>Exportieren</i>. Die ZIP entpacken, die <b>.ics</b>-Datei aufs Handy schicken (z. B. in Telegram an dich selbst) und im Farbkalender unter <b class="ui">⚙︎</b> → <b class="ui">Sicherung</b> → <b class="ui">Importieren</b> auswählen.</p></details>
 
-  <h2 id="updates">Updates</h2>
-  <p>Gibt es eine neue Version, zeigt die App oben <b class="ui">✨ Neue Version – jetzt laden</b>. Antippen, die Datei öffnen, <b class="ui">Aktualisieren</b>. Deine Termine bleiben erhalten. Selbst nachsehen kannst du unter <b class="ui">⚙︎</b> → <b class="ui">Nach Update suchen</b>.</p>
-
-  <h2 id="sicherung">💾 Sicherung</h2>
-  <p>Die App sichert deine Termine <b>automatisch</b> in den Ordner <b>Dokumente/Farbkalender</b> auf deinem Handy, dazu eine Kopie pro Tag (die letzten 10 bleiben). Die Sicherung ist eine ganz normale Kalenderdatei (<b>.ics</b>) mit allem drin: Termine, Erinnerungen, Farben, Schriften, Rubriken und Einstellungen.</p>
-  <div class="note"><b>Einmal im Monat</b> erinnert dich die App oben: <b class="ui">💾 Zeit für die monatliche Sicherung</b> → <b class="ui">Teilen</b> → in Telegram an dich selbst schicken. Dann sind deine Termine auch sicher, wenn das Handy verloren geht. Jederzeit geht das auch unter <b class="ui">⚙︎</b> → <b class="ui">Sicherung</b> → <b class="ui">Teilen</b>.</div>
-  <details><summary>Termine zurückholen (z. B. nach Neuinstallation)</summary><p>Bei leerem Kalender zeigt die App oben <b class="ui">Neu installiert? → Laden</b>. Antippen und die Sicherung auswählen, aus <i>Dokumente/Farbkalender</i> oder aus Telegram. Findet die App die Sicherung selbst, reicht <b class="ui">Wiederherstellen</b>.</p></details>
-  <div class="note warn"><b>Bitte die App nicht deinstallieren.</b> Dabei werden die Termine in der App gelöscht. Die Sicherung im Ordner <i>Dokumente/Farbkalender</i> bleibt zwar, aber schick vorher sicherheitshalber eine frische Sicherung an dich selbst.</div>
+  <h2 id="sicherung">Sicherung &amp; Updates</h2>
+  <p>Deine Termine werden <b>automatisch</b> im Ordner <i>Dokumente/Farbkalender</i> gesichert. Einmal im Monat erinnert dich die App oben: <b class="ui">💾 Teilen</b> → in Telegram an dich selbst schicken. Dann sind sie auch sicher, wenn das Handy verloren geht.</p>
+  <p>Gibt es eine neue Version, steht oben <b class="ui">✨ Neue Version – jetzt laden</b>. Antippen, Datei öffnen, <b class="ui">Aktualisieren</b>. Deine Termine bleiben erhalten.</p>
+  <div class="note warn"><b>Bitte die App nicht deinstallieren</b>, dabei werden die Termine in der App gelöscht. Musst du doch einmal: vorher <b class="ui">⚙︎</b> → <b class="ui">Sicherung</b> → <b class="ui">Teilen</b> an dich selbst. Nach dem Neuinstallieren oben auf <b class="ui">Laden</b> tippen und die Datei auswählen.</div>
 
   <h2 id="hilfe">Wenn etwas hakt</h2>
-  <details><summary>Der Download startet nicht</summary><p>Die Seite ist vermutlich in Telegram geöffnet. Oben rechts <i>⋮ → Im Browser öffnen</i> und den Knopf nochmal tippen.</p></details>
-  <details><summary>Erinnerungen kommen zu spät oder gar nicht</summary><p>Abschnitt 2 nochmal prüfen: Autostart an, Akkusparmodus „Keine Einschränkungen", Benachrichtigungen erlaubt. In der App unter ⚙︎ sollte bei <i>Status</i> „Erlaubt" stehen und bei <i>Pünktliche Alarme</i> ein Haken.</p></details>
-  <details><summary>Ich habe aus Versehen „Nicht zulassen" gedrückt</summary><p>In der App ⚙︎ → bei <i>Benachrichtigungen</i> auf <i>Erlauben</i> tippen. Tut sich nichts: App-Info → Benachrichtigungen → einschalten.</p></details>
-  <details><summary>„App nicht installiert" beim Update</summary><p>⚙︎ → Sicherung → <i>Teilen</i> (an dich selbst), alte App deinstallieren, neue installieren, oben <i>Laden</i> tippen und die Sicherung auswählen. Und Kai Bescheid geben.</p></details>
+  <details><summary>Erinnerungen kommen zu spät oder gar nicht</summary><p><b class="ui">⚙︎</b> → ganz oben <b class="ui">Erinnerungen einrichten</b> und alle Punkte abhaken. Hilft das nicht: lange auf das Farbkalender-Symbol drücken → <i>App-Info</i> → <i>Autostart</i> an und <i>Akkusparmodus</i> → <i>Keine Einschränkungen</i>.</p></details>
+  <details><summary>Ich habe aus Versehen „Nicht zulassen" gedrückt</summary><p><b class="ui">⚙︎</b> → <b class="ui">Erinnerungen einrichten</b> → bei Benachrichtigungen auf <b class="ui">Öffnen</b> und dort einschalten.</p></details>
+  <details><summary>„App nicht installiert" beim Update</summary><p>Erst <b class="ui">⚙︎</b> → <b class="ui">Sicherung</b> → <b class="ui">Teilen</b> an dich selbst, dann alte App deinstallieren, neue installieren, oben <b class="ui">Laden</b> tippen und die Sicherung auswählen. Und Kai Bescheid geben.</p></details>
 </main>
 </body>
 </html>

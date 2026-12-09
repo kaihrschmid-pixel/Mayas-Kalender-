@@ -44,3 +44,28 @@ Auto-Sicherung (nur App): 2,5 s nach jeder Änderung → `Dokumente/Farbkalender
 plus eine Tageskopie in `Verlauf/` (10 behalten). Nach Neuinstallation darf Android 11+ die alte Datei
 weder lesen noch überschreiben → die App schreibt in eine neue Datei und bietet zum Wiederherstellen den
 Dateiauswahl-Dialog an. Alte JSON-Sicherungen werden weiterhin importiert.
+
+## Feedback direkt als GitHub-Issue (optional)
+
+Ohne Einrichtung läuft Feedback über Teilen/Telegram. Mit zwei Einträgen im Repo geht es direkt als Issue
+in ein (privates) Feedback-Repo, ohne dass Maya etwas weiterleiten muss:
+
+1. Privates Repo anlegen, z. B. `Mayas-Kalender-Feedback` (privat, weil Issues sonst öffentlich wären).
+2. Fine-grained Token: github.com → Settings → Developer settings → Fine-grained tokens → *Generate*.
+   *Repository access:* nur das Feedback-Repo. *Permissions:* **Issues: Read and write**, sonst nichts.
+   Ablauf: so lang wie möglich (läuft er ab, fällt die App automatisch auf Telegram zurück).
+3. In **diesem** Repo unter Settings → Secrets and variables → Actions:
+   - *Secrets:* `FEEDBACK_TOKEN` = der Token
+   - *Variables:* `FEEDBACK_REPO` = `kaihrschmid-pixel/Mayas-Kalender-Feedback`
+4. Einmal neu bauen (Actions → *Android-App bauen* → *Run workflow*) oder einfach den nächsten Push abwarten.
+
+Der Token steckt im APK. Wer das APK auseinandernimmt, kann damit Issues im Feedback-Repo lesen und anlegen,
+mehr nicht. Bei Missbrauch: Token löschen, neuen anlegen, Secret tauschen.
+Ohne Netz landet Feedback in einer Warteschlange und geht beim nächsten Öffnen der App raus.
+
+## Einrichtungs-Assistent
+
+`android-src/SetupPlugin.java` (wird im CI in das generierte Android-Projekt kopiert, `MainActivity`
+registriert es) liefert `status()` (Akku-Ausnahme, Xiaomi ja/nein) und öffnet Akku-Dialog,
+Xiaomi-Autostart-Liste und App-Info. Der Assistent erscheint beim ersten Start und unter ⚙︎ ganz oben.
+Autostart kann Android nicht auslesen, deshalb bestätigt Maya das per „Ist an“.

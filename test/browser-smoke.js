@@ -28,10 +28,10 @@ const seed = () => {
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const url = `http://localhost:${server.address().port}/`;
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--lang=de-DE'] });
   const errors = [];
   for (const scheme of ['light', 'dark']) {
-    const ctx = await b.newContext({ ...devices['Pixel 7'], colorScheme: scheme });
+    const ctx = await b.newContext({ ...devices['Pixel 7'], colorScheme: scheme, locale: 'de-DE' });
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(e.message));
     p.on('console', (m) => m.type() === 'error' && errors.push(m.text()));

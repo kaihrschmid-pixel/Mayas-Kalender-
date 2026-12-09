@@ -1,5 +1,5 @@
 /* Offline cache for the browser version (not used inside the Android app). */
-const CACHE = 'farbkalender-v3';
+const CACHE = 'farbkalender-v4';
 const FILES = ['./', 'index.html', 'js/version.js', 'js/core.js', 'js/notify.js', 'js/app.js', 'icon.svg', 'icon-192.png', 'manifest.webmanifest',
   'fonts/caveat-latin-400-normal.woff2', 'fonts/caveat-latin-700-normal.woff2', 'fonts/dancing-script-latin-400-normal.woff2',
   'fonts/dancing-script-latin-700-normal.woff2', 'fonts/pacifico-latin-400-normal.woff2', 'fonts/playfair-display-latin-400-normal.woff2',

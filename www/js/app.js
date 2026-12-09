@@ -120,7 +120,7 @@
         <button class="tab" role="tab" data-act="view" data-v="list" aria-selected="${ui.view === 'list'}">Liste</button>
       </div>
       ${ui.update ? `<a class="update-bar" href="${APK_URL}" target="_blank" rel="noopener">✨ Neue Version ${esc(ui.update)} – jetzt laden</a>` : ''}
-      ${backupBarHtml()}
+      ${ui.setupWarn ? '<button class="bk-bar warn" data-act="setup"><span>⚠️ Erinnerungen sind gerade nicht ganz eingerichtet</span><span class="chev" aria-hidden="true">›</span></button>' : backupBarHtml()}
       ${ui.view === 'month' ? monthHtml() + dayPanelHtml(ui.sel) : agendaHtml()}
       <button class="fab" data-act="new" aria-label="Neuer Termin">${ICON.plus}</button>`;
     void sel;
@@ -256,13 +256,15 @@
 
   function editorHtml() {
     const d = draft, st = d.style;
-    const previewOcc = { event: K.normalizeEvent(d), day: d.startDay, endDay: d.endDay, start: d.allDay ? K.at(d.startDay) : K.at(d.startDay, d.startTime), end: d.allDay ? K.at(d.endDay) : K.at(d.endDay, d.endTime) };
+    const c = colorOf(d), cat = catOf(d);
     const presets = (d.allDay ? PRESETS_ALLDAY : PRESETS_TIMED).filter((p) => !d.reminders.includes(p));
     const catPills = S.categories.map((c) => `<button class="pill" style="--c:${c.color}" data-act="d-cat" data-id="${c.id}" aria-pressed="${d.categoryId === c.id}">${c.icon} ${esc(c.name)}</button>`).join('');
     return head(draftIsNew ? 'Neuer Termin' : 'Termin bearbeiten', `<button class="btn primary" data-act="d-save">Speichern</button>`) + `
     <div class="sheet-body">
-      <div class="preview" id="preview">${cardHtml(previewOcc, { preview: true })}</div>
-      <div class="sec"><input class="field title-input" id="d-title" placeholder="Titel" value="${esc(d.title)}" style="${textStyle(Object.assign({}, st, { textColor: null }))}" autocomplete="off" enterkeyhint="done"></div>
+      <div class="title-sec" style="--c:${c};background:${c}1f">
+        <span class="ic" aria-hidden="true">${cat ? cat.icon : '🗓️'}</span>
+        <input class="field title-input ${tcClass(st)}" id="d-title" placeholder="Titel" value="${esc(d.title)}" style="${textStyle(st)}" autocomplete="off" enterkeyhint="done" aria-label="Titel">
+      </div>
 
       <div class="sec"><h4>Rubrik</h4><div class="scroller">
         <button class="pill" data-act="d-cat" data-id="" aria-pressed="${!d.categoryId}">Ohne</button>${catPills}
@@ -277,9 +279,10 @@
         ${d.repeat.freq === 'none' ? '' : `
         <div class="row"><label for="d-int" class="lab">Alle</label><input type="number" id="d-int" min="1" max="99" value="${d.repeat.interval}"><span>${{ daily: 'Tage', weekly: 'Wochen', monthly: 'Monate', yearly: 'Jahre' }[d.repeat.freq]}</span></div>
         <div class="row"><label for="d-until" class="lab">Endet am</label><input type="date" id="d-until" value="${d.repeat.until || ''}">${d.repeat.until ? '<button class="btn danger" data-act="d-until-clear">Nie</button>' : ''}</div>`}
+        <input class="field" id="d-loc" placeholder="📍 Ort" value="${esc(d.location)}" autocomplete="off" aria-label="Ort">
       </div>
 
-      <div class="sec"><h4>Erinnerungen · beliebig viele</h4>
+      <div class="sec"><h4>Erinnerungen</h4>
         ${remEditorHtml(d.reminders, d.allDay, 'draft', presets)}
       </div>
 
@@ -287,9 +290,8 @@
         <button class="sw none" data-act="d-color" data-c="" aria-pressed="${!d.color}" aria-label="Farbe der Rubrik" style="--c:${(catOf(d) || {}).color || '#2F7CF6'}">Rubrik</button>
         ${PALETTE.map((c) => `<button class="sw" style="--c:${c}" data-act="d-color" data-c="${c}" aria-pressed="${d.color === c}" aria-label="Farbe ${c}"></button>`).join('')}
         <label class="sw custom" aria-label="Eigene Farbe"><input type="color" id="d-color-custom" value="${d.color || '#2F7CF6'}"></label>
-      </div></div>
-
-      <div class="sec"><h4>Schrift</h4>
+      </div>
+        <h4>Schrift</h4>
         <div class="fonts">${Object.entries(FONTS).map(([k, f]) => `<button class="fontbtn" data-act="d-font" data-f="${k}" aria-pressed="${st.font === k}" style="font-family:${f.css};font-size:${17 * f.scale}px">${esc(d.title || 'Termin')}<small>${f.label}</small></button>`).join('')}</div>
         <div class="toggles">
           <button class="tgl" data-act="d-st" data-k="bold" aria-pressed="${st.bold}" aria-label="Fett"><b>F</b></button>
@@ -304,26 +306,21 @@
         </div>
       </div>
 
-      <div class="sec">
-        <input class="field" id="d-loc" placeholder="Ort" value="${esc(d.location)}" autocomplete="off">
-        <div class="row" style="padding:0;min-height:0"></div>
-        <textarea class="field" id="d-notes" placeholder="Notizen" rows="3">${esc(d.notes)}</textarea>
-      </div>
-      ${draftIsNew ? '' : `<button class="btn ghost wide" data-act="d-dup">Duplizieren</button><button class="btn danger wide" data-act="d-del">Termin löschen</button>`}
+      <div class="sec"><textarea class="field" id="d-notes" placeholder="Notizen" rows="2" aria-label="Notizen">${esc(d.notes)}</textarea></div>
+      ${draftIsNew ? '' : `<div class="pair"><button class="btn ghost" data-act="d-dup">Duplizieren</button><button class="btn danger" data-act="d-del">Löschen</button></div>`}
     </div>`;
   }
 
   /** Reminder chips + add controls; `target` is 'draft', 'def' or 'defAllDay'. */
   function remEditorHtml(list, allDay, target, presets) {
     presets = presets || (allDay ? PRESETS_ALLDAY : PRESETS_TIMED).filter((p) => !list.includes(p));
-    const chips = list.map((m) => `<span class="rem">🔔 ${K.reminderLabel(m, allDay, S.settings.allDayTime)}<button data-act="rem-del" data-t="${target}" data-m="${m}" aria-label="Erinnerung entfernen">×</button></span>`).join('');
+    const chips = list.map((m) => `<span class="rem">${K.reminderLabel(m, allDay, S.settings.allDayTime)}<button data-act="rem-del" data-t="${target}" data-m="${m}" aria-label="Erinnerung entfernen">×</button></span>`).join('');
     return `<div class="rem-list">${chips || '<span class="hint" style="padding:4px 0">Keine Erinnerung</span>'}</div>
       <div class="rem-add">
         <select data-rem-preset="${target}" aria-label="Erinnerung hinzufügen"><option value="">＋ Erinnerung hinzufügen…</option>
-          ${presets.map((p) => `<option value="${p}">${K.reminderLabel(p, allDay, S.settings.allDayTime)}</option>`).join('')}</select>
+          ${presets.map((p) => `<option value="${p}">${K.reminderLabel(p, allDay, S.settings.allDayTime)}</option>`).join('')}<option value="custom">Eigene Zeit …</option></select>
       </div>
-      <div class="rem-add">
-        <span class="hint" style="padding:0">Eigene:</span>
+      <div class="rem-add" ${ui.remCustom === target ? '' : 'hidden'}>
         <input type="number" min="0" max="999" value="${allDay ? 1 : 45}" data-rem-n="${target}" aria-label="Anzahl">
         ${allDay ? `<span>Tage vorher um</span><input type="time" value="${S.settings.allDayTime}" data-rem-time="${target}" aria-label="Uhrzeit">`
           : `<select data-rem-u="${target}" aria-label="Einheit"><option value="1">Minuten</option><option value="60">Stunden</option><option value="1440">Tage</option><option value="10080">Wochen</option></select><span>vorher</span>`}
@@ -342,13 +339,6 @@
     if (!r.list.includes(min)) { r.list.push(min); r.list.sort((a, b) => a - b); }
     if (t !== 'draft') save();
     refreshSheet();
-  }
-
-  function updatePreview() {
-    const p = $('#preview');
-    if (!p || !draft) return;
-    const ev = K.normalizeEvent(draft);
-    p.innerHTML = cardHtml({ event: ev, day: ev.startDay, endDay: ev.endDay, start: ev.allDay ? K.at(ev.startDay) : K.at(ev.startDay, ev.startTime), end: ev.allDay ? K.at(ev.endDay) : K.at(ev.endDay, ev.endTime) }, { preview: true });
   }
 
   function saveDraft() {
@@ -417,37 +407,22 @@
 
   // ---------- settings ----------
   async function openSettings() {
-    const st = { notify: await N.status(), exact: await N.exactStatus() };
-    openSheet(() => settingsHtml(st), { full: true, label: 'Einstellungen' });
+    const st = await setupState();
+    const entry = openSheet(() => settingsHtml(st), { full: true, label: 'Einstellungen' });
+    entry.refreshState = async () => { Object.assign(st, await setupState()); refreshSheet(entry); };
   }
   function settingsHtml(st) {
-    const s = S.settings;
-    const nLabel = { granted: '✅ Erlaubt', denied: '⛔ Blockiert', prompt: 'Noch nicht erlaubt', unsupported: 'Nicht verfügbar' }[st.notify];
+    const s = S.settings, ok = setupOk(st);
     return head('Einstellungen') + `<div class="sheet-body">
-      <div class="sec"><h4>App-Version</h4>
-        <div class="row"><span class="lab">Installiert: ${esc(window.APP_VERSION || 'dev')}${ui.update ? ` · <b style="color:var(--accent)">neu: ${esc(ui.update)}</b>` : ''}</span>
-          ${ui.update ? `<a class="btn primary" href="${APK_URL}" target="_blank" rel="noopener">Laden</a>` : '<button class="btn ghost" data-act="check-update">Nach Update suchen</button>'}</div>
-        <p class="hint">Neue Version laden, öffnen, „Aktualisieren" tippen. Deine Termine bleiben erhalten.</p>
-      </div>
-      <div class="sec"><h4>Feedback</h4>
-        <p class="hint">Etwas klappt nicht, fehlt dir etwas oder gefällt dir etwas besonders? Schreib es direkt aus der App.</p>
-        <button class="btn primary wide" data-act="feedback" style="margin:0 0 12px">💬 Feedback senden</button>
-      </div>
+      <button class="setup-row ${ok ? 'ok' : ''}" data-act="setup"><span aria-hidden="true">${ok ? '✅' : '⚠️'}</span><span class="lab">${ok ? 'Erinnerungen sind eingerichtet' : 'Erinnerungen einrichten'}</span><span class="chev" aria-hidden="true">›</span></button>
+
       <div class="sec"><h4>Rubriken</h4>
         ${S.categories.map((c) => `<button class="cat-row" data-act="cat-edit" data-id="${c.id}"><span class="cat-dot" style="--c:${c.color}">${c.icon}</span><span style="flex:1">${esc(c.name)}</span><span style="width:12px;height:12px;border-radius:6px;background:${c.color}"></span></button>`).join('')}
         <button class="cat-row" data-act="cat-new" style="color:var(--accent)"><span class="cat-dot" style="--c:#2F7CF6">＋</span>Neue Rubrik</button>
       </div>
 
-      <div class="sec"><h4>Benachrichtigungen</h4>
-        <div class="row"><span class="lab">Status</span><span>${nLabel}</span>${st.notify !== 'granted' && st.notify !== 'unsupported' ? '<button class="btn primary" data-act="ask-notify">Erlauben</button>' : ''}</div>
-        ${st.exact ? `<div class="row"><span class="lab">Pünktliche Alarme</span><span>${st.exact === 'granted' ? '✅' : '⚠️ aus'}</span>${st.exact !== 'granted' ? '<button class="btn ghost" data-act="exact">Einschalten</button>' : ''}</div>` : ''}
-        <div class="row"><span class="lab">Test-Erinnerung</span><button class="btn ghost" data-act="test-notify">Senden</button></div>
-        ${N.isNative() ? `<p class="hint"><b>Wichtig bei Xiaomi:</b> Damit Erinnerungen auch bei geschlossener App kommen: Einstellungen → Apps → Farbkalender → <b>Autostart</b> einschalten und unter <b>Akkusparmodus</b> „Keine Einschränkungen" wählen.</p>`
-          : `<p class="hint">In der Browser-Version kommen Erinnerungen nur, solange die Seite offen ist. Für zuverlässige Erinnerungen die Android-App installieren.</p>`}
-      </div>
-
-      <div class="sec"><h4>Standard-Erinnerungen für neue Termine</h4>${remEditorHtml(s.defaultReminders, false, 'def')}</div>
-      <div class="sec"><h4>Standard-Erinnerungen ganztägig</h4>${remEditorHtml(s.defaultAllDayReminders, true, 'defAllDay')}
+      <div class="sec"><h4>Erinnerungen für neue Termine</h4>${remEditorHtml(s.defaultReminders, false, 'def')}</div>
+      <div class="sec"><h4>… für ganztägige Termine</h4>${remEditorHtml(s.defaultAllDayReminders, true, 'defAllDay')}
         <div class="row"><label for="s-adt" class="lab">Uhrzeit für ganztägige Termine</label><input type="time" id="s-adt" value="${s.allDayTime}"></div></div>
 
       <div class="sec"><h4>Ansicht</h4>
@@ -455,14 +430,17 @@
         <div class="row"><label for="s-hol" class="lab">Feiertage anzeigen</label><input type="checkbox" class="switch" id="s-hol" ${s.holidays ? 'checked' : ''}></div>
       </div>
 
-      <div class="sec"><h4>Sicherung · ${S.events.length} Termine</h4>
-        <p class="hint">Die Sicherung ist eine ganz normale Kalenderdatei (.ics): Termine, Erinnerungen, Farben, Schriften, Rubriken und Einstellungen – alles drin. Jeder andere Kalender kann sie auch öffnen.</p>
+      <div class="sec"><h4>Sicherung · ${S.events.length} Termin${S.events.length === 1 ? '' : 'e'}</h4>
+        <p class="hint">Eine normale Kalenderdatei (.ics) mit allem drin: Termine, Farben, Schriften, Rubriken, Einstellungen.</p>
         ${FS() ? `<div class="row"><span class="lab">Automatisch in <b>Dokumente/Farbkalender</b></span><span>${bk.autoErr ? '⚠️ ging nicht' : bk.lastAuto ? '✅ ' + when(bk.lastAuto) : '–'}</span><button class="btn ghost" data-act="bk-now">Jetzt</button></div>` : ''}
         <div class="row"><span class="lab">Sicherung verschicken<br><small>zuletzt: ${when(bk.lastShared)}</small></span><button class="btn primary" data-act="bk-share">Teilen</button></div>
         <div class="row"><span class="lab">Sicherung oder Kalender laden (.ics)</span><label class="btn ghost" style="cursor:pointer">Importieren<input type="file" id="s-import" class="sr" accept=".ics,.json,text/calendar,application/json,*/*"></label></div>
-        <p class="hint">Termine aus dem Xiaomi-/Google-Kalender übernehmen: dort als <b>.ics</b> exportieren und hier importieren. Doppelte Termine werden übersprungen.</p>
+        <p class="hint">Auch Termine aus dem Xiaomi- oder Google-Kalender (.ics) lassen sich so übernehmen.</p>
       </div>
-      <p class="hint" style="text-align:center">Farbkalender · Deine Daten bleiben bei dir – auf dem Handy und in deinen Sicherungen</p>
+      <button class="btn ghost wide" data-act="feedback">💬 Feedback senden</button>
+      <p class="hint foot">Farbkalender ${esc(window.APP_VERSION || 'dev')} · ${ui.update
+        ? `<a href="${APK_URL}" target="_blank" rel="noopener">Version ${esc(ui.update)} laden</a>`
+        : '<button class="link" data-act="check-update">Nach Update suchen</button>'}</p>
     </div>`;
   }
 
@@ -494,7 +472,7 @@
       if (full.own) { // our own backup: restore everything exactly
         Object.values(full.categories).forEach(upsertCat);
         full.events.forEach(upsertEv);
-        if (full.settings) Object.assign(S.settings, full.settings);
+        if (full.settings) { const { setupDone, autostartDone, askedNotify, ...rest } = full.settings; void setupDone, autostartDone, askedNotify; Object.assign(S.settings, rest); }
       } else {
         const key = (e) => [e.title, e.startDay, e.allDay ? '' : e.startTime].join('|');
         const have = new Set(S.events.map(key));
@@ -520,7 +498,7 @@
   saveBk();
   const FS = () => (N.isNative() && window.Capacitor.Plugins.Filesystem) || null;
   function backupText() {
-    const { askedNotify, ...settings } = S.settings; void askedNotify;
+    const { askedNotify, setupDone, autostartDone, ...settings } = S.settings; void askedNotify, setupDone, autostartDone; // per phone
     return K.toICS(S.events, catMap(), settings);
   }
   const backupName = () => `farbkalender-sicherung-${today()}.ics`;
@@ -602,6 +580,48 @@
     } catch (e) { return null; }
   }
 
+  // ---------- setup assistant ----------
+  // Everything the reminders depend on, as one checklist with buttons straight into the right phone settings.
+  const SETUP = () => (N.isNative() && window.Capacitor.Plugins.Setup) || null;
+  async function setupState() {
+    const st = { notify: await N.status(), exact: await N.exactStatus(), battery: null, xiaomi: false };
+    const p = SETUP();
+    if (p) { try { Object.assign(st, await p.status()); } catch (e) { /* older app without the plugin */ } }
+    return st;
+  }
+  /** Only what the phone can tell us; Xiaomi autostart cannot be read, so it does not count here. */
+  const setupOk = (st) => st.notify === 'granted' && st.exact !== 'denied' && st.battery !== false;
+  function setupHtml(st) {
+    const step = (done, icon, title, text, btns) => `<div class="step ${done ? 'done' : ''}"><span class="step-ic" aria-hidden="true">${done ? '✓' : icon}</span>
+      <span class="step-tx"><b>${title}</b><small>${done ? 'Erledigt' : text}</small></span>${done ? '' : btns}</div>`;
+    const steps = [];
+    steps.push(step(st.notify === 'granted', '🔔', 'Benachrichtigungen',
+      st.notify === 'denied' ? 'Sind blockiert. Unter „Benachrichtigungen“ einschalten.' : 'Damit Erinnerungen angezeigt werden dürfen.',
+      st.notify === 'denied' && SETUP() ? '<button class="btn primary" data-act="app-info">Öffnen</button>' : '<button class="btn primary" data-act="ask-notify">Erlauben</button>'));
+    if (st.exact) steps.push(step(st.exact === 'granted', '⏰', 'Pünktlich erinnern', 'Damit Erinnerungen auf die Minute kommen.', '<button class="btn primary" data-act="exact">Einschalten</button>'));
+    if (st.battery !== null) steps.push(step(st.battery, '🔋', 'Im Hintergrund erlauben', 'Damit Erinnerungen auch kommen, wenn die App zu ist.', '<button class="btn primary" data-act="setup-battery">Erlauben</button>'));
+    if (st.xiaomi) steps.push(step(S.settings.autostartDone, '🚀', 'Autostart (Xiaomi)', ui.autostartOpened
+      ? 'Bei „Farbkalender“ den Schalter an? Dann hier bestätigen.' : 'In der Liste bei „Farbkalender“ den Schalter einschalten.',
+      ui.autostartOpened ? '<button class="btn primary" data-act="setup-autostart-done">Ist an</button>' : '<button class="btn primary" data-act="setup-autostart">Öffnen</button>'));
+    if (!N.isNative()) steps.push(`<p class="hint">In der Browser-Version kommen Erinnerungen nur, solange die Seite offen ist. Zuverlässig geht es mit der Android-App.</p>`);
+    return head('Erinnerungen einrichten') + `<div class="sheet-body">
+      <p class="hint">Einmal kurz durchtippen, dann erreichen dich deine Erinnerungen zuverlässig, auch wenn die App geschlossen ist.</p>
+      <div class="sec steps">${steps.join('')}</div>
+      <div class="pair"><button class="btn ghost" data-act="test-notify">Test-Erinnerung</button><button class="btn primary" data-act="setup-done">Fertig</button></div>
+    </div>`;
+  }
+  async function openSetup() {
+    const st = await setupState();
+    const entry = openSheet(() => setupHtml(st), { full: true, label: 'Erinnerungen einrichten' });
+    entry.refreshState = async () => { Object.assign(st, await setupState()); refreshSheet(entry); };
+  }
+  /** Banner on the main screen when a reminder setting is off that the phone can report. */
+  async function checkSetup() {
+    if (!N.isNative() || !S.settings.setupDone) return;
+    const warn = !setupOk(await setupState());
+    if (warn !== !!ui.setupWarn) { ui.setupWarn = warn; if (!stack.length) render(); }
+  }
+
   // ---------- feedback ----------
   const FB_KEY = 'farbkalender.feedback';
   const FB_KINDS = { bug: '🐞 Fehler', wish: '✨ Wunsch', idea: '💡 Idee', love: '❤️ Lob' };
@@ -620,8 +640,50 @@
   function feedbackText() {
     return `Farbkalender – ${FB_KINDS[fb.kind]}\n\n${fb.text.trim()}\n\n—\nApp ${window.APP_VERSION || 'dev'} · ${deviceInfo()} · ${S.events.length} Termine · ${S.categories.length} Rubriken`;
   }
+  const FBQ_KEY = 'farbkalender.fbqueue';
+  const direct = () => !!(window.FEEDBACK && window.FEEDBACK.token && window.FEEDBACK.repo) && !ui.fbBroken;
+  const fbQueue = () => { try { return JSON.parse(localStorage.getItem(FBQ_KEY)) || []; } catch (e) { return []; } };
+  const setFbQueue = (q) => { try { localStorage.setItem(FBQ_KEY, JSON.stringify(q)); } catch (e) { /* ignore */ } };
+  /** Creates an issue in the feedback repo. 'ok' | 'retry' (offline, server trouble) | 'broken' (token invalid or expired). */
+  async function postIssue(item) {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${window.FEEDBACK.repo}/issues`, {
+        method: 'POST', body: JSON.stringify(item),
+        headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + window.FEEDBACK.token, 'Content-Type': 'application/json' },
+      });
+      if (r.status === 201) return 'ok';
+      return [401, 403, 404, 410, 422].includes(r.status) ? 'broken' : 'retry';
+    } catch (e) { return 'retry'; }
+  }
+  async function flushFeedback() {
+    if (!direct()) return;
+    let q = fbQueue();
+    while (q.length) {
+      const res = await postIssue(q[0]);
+      if (res === 'broken') { ui.fbBroken = true; return; }
+      if (res === 'retry') return;
+      q = q.slice(1); setFbQueue(q);
+    }
+  }
+  async function sendFeedback() {
+    const first = fb.text.trim().split('\n')[0];
+    const item = { title: `${FB_KINDS[fb.kind]}: ${first.length > 70 ? first.slice(0, 68) + ' …' : first}`, body: feedbackText() };
+    const res = await postIssue(item);
+    if (res === 'broken') { ui.fbBroken = true; refreshSheet(); toast('Direkt senden geht gerade nicht – bitte per Telegram'); return; }
+    if (res === 'retry') { setFbQueue(fbQueue().concat([item])); feedbackDone('Kein Internet – geht automatisch raus, sobald du online bist 💌'); return; }
+    feedbackDone('Angekommen – danke! 💌');
+  }
   function feedbackHtml() {
     const ok = fb.text.trim().length > 0;
+    if (direct()) {
+      return head('Feedback senden') + `<div class="sheet-body">
+      <div class="scroller">${Object.entries(FB_KINDS).map(([k, l]) => `<button class="pill" data-act="fb-kind" data-k="${k}" aria-pressed="${fb.kind === k}">${l}</button>`).join('')}</div>
+      <label for="fb-text" class="sr">Deine Nachricht</label>
+      <textarea class="box" id="fb-text" placeholder="${{ bug: 'Was ist passiert? Was hast du davor gemacht?', wish: 'Was wünschst du dir?', idea: 'Erzähl!', love: 'Was gefällt dir?' }[fb.kind]}">${esc(fb.text)}</textarea>
+      <p class="hint">Kommt direkt an. Version und Handy-Modell werden automatisch angehängt.</p>
+      <button class="btn primary wide" data-act="fb-send" ${ok ? '' : 'disabled style="opacity:.5"'}>Senden</button>
+    </div>`;
+    }
     return head('Feedback senden') + `<div class="sheet-body">
       <div class="scroller">${Object.entries(FB_KINDS).map(([k, l]) => `<button class="pill" data-act="fb-kind" data-k="${k}" aria-pressed="${fb.kind === k}">${l}</button>`).join('')}</div>
       <label for="fb-text" class="sr">Deine Nachricht</label>
@@ -644,9 +706,9 @@
       feedbackDone();
     } catch (e) { if (!/cancel|abort/i.test(String(e && (e.name + e.message)))) toast('Teilen ging nicht – nimm „Text kopieren"'); }
   }
-  function feedbackDone() {
+  function feedbackDone(msg = 'Danke für dein Feedback! 💌') {
     fb = { kind: fb.kind, text: '' }; saveFb();
-    closeSheet(() => toast('Danke für dein Feedback! 💌'));
+    closeSheet(() => toast(msg));
   }
 
   // ---------- small sheets ----------
@@ -757,7 +819,16 @@
         save(); closeSheet(() => { refreshSheet(); render(); }); break;
       }
       // settings
-      case 'ask-notify': await N.request(); scheduleSync(); closeSheet(openSettings); break;
+      case 'ask-notify': await N.request(); scheduleSync(); if (top && top.refreshState) top.refreshState(); break;
+      case 'setup': openSetup(); break;
+      case 'app-info': await SETUP().appInfo(); break;
+      case 'setup-battery': await SETUP().battery(); break;
+      case 'setup-autostart': ui.autostartOpened = true; await SETUP().autostart(); setTimeout(() => refreshSheet(), 600); break;
+      case 'setup-autostart-done': S.settings.autostartDone = true; save(); refreshSheet(); break;
+      case 'setup-done':
+        S.settings.setupDone = true; save();
+        closeSheet(() => { const t = stack.at(-1); if (t && t.refreshState) t.refreshState(); checkSetup(); }); break;
+      case 'fb-send': if (fb.text.trim()) { b.disabled = true; b.textContent = 'Wird gesendet …'; await sendFeedback(); } break;
       case 'exact': await N.openExactSettings(); break;
       case 'test-notify': {
         if ((await N.status()) !== 'granted') await N.request();
@@ -792,22 +863,22 @@
     if (t.id === 'q' && top && top.input) { top.input(t.value); return; }
     if (t.id === 'c-name') { catDraft.name = t.value; return; }
     if (t.id === 'fb-text') {
-      const had = fb.text.trim().length > 0;
       fb.text = t.value; saveFb();
       const tg = $('#fb-tg'); if (tg) tg.href = tgLink();
-      const btn = $('[data-act="fb-share"]');
-      if (btn && had !== fb.text.trim().length > 0) { btn.disabled = !fb.text.trim(); btn.style.opacity = fb.text.trim() ? '' : '.5'; }
+      const btn = $('[data-act="fb-share"],[data-act="fb-send"]'), has = fb.text.trim().length > 0;
+      if (btn) { btn.disabled = !has; btn.style.opacity = has ? '' : '.5'; }
       return;
     }
     if (t.id === 'c-icon-own') { const v = t.value.trim(); if (v) { catDraft.icon = [...v].slice(0, 2).join(''); const dot = $('.cat-dot', top.sheet); if (dot) dot.textContent = catDraft.icon; } return; }
     if (!draft) return;
-    if (t.id === 'd-title') { draft.title = t.value; updatePreview(); }
-    else if (t.id === 'd-loc') { draft.location = t.value; updatePreview(); }
+    if (t.id === 'd-title') { draft.title = t.value; }
+    else if (t.id === 'd-loc') { draft.location = t.value; }
     else if (t.id === 'd-notes') draft.notes = t.value;
   });
 
   document.addEventListener('change', async (e) => {
     const t = e.target;
+    if (t.dataset.remPreset && t.value === 'custom') { ui.remCustom = t.dataset.remPreset; refreshSheet(); return; }
     if (t.dataset.remPreset && t.value !== '') { addReminder(t.dataset.remPreset, +t.value); return; }
     switch (t.id) {
       case 'd-allday':
@@ -828,7 +899,7 @@
       case 'd-ed': if (t.value) { draft.endDay = t.value < draft.startDay ? draft.startDay : t.value; refreshSheet(); } break;
       case 'd-et': if (t.value) { draft.endTime = t.value; if (draft.endDay === draft.startDay && t.value < draft.startTime) draft.endDay = K.addDays(draft.startDay, 1); refreshSheet(); } break;
       case 'd-freq': draft.repeat.freq = t.value; refreshSheet(); break;
-      case 'd-int': draft.repeat.interval = Math.max(1, +t.value || 1); updatePreview(); break;
+      case 'd-int': draft.repeat.interval = Math.max(1, +t.value || 1); break;
       case 'd-until': draft.repeat.until = t.value || null; refreshSheet(); break;
       case 'd-color-custom': draft.color = t.value.toUpperCase(); refreshSheet(); break;
       case 'd-tc-custom': draft.style.textColor = t.value.toUpperCase(); refreshSheet(); break;
@@ -882,9 +953,12 @@
   document.addEventListener('click', (e) => { if (suppressClick) { suppressClick = false; if (e.target.closest('.cell')) e.stopPropagation(); } }, true);
 
   window.addEventListener('resize', () => { if (ui.view === 'month' && !stack.length) render(); });
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) { if (!stack.length) render(); scheduleSync(); } else if (bkT) autoBackup();
-  });
+  function onResume() {
+    if (!stack.length) render(); scheduleSync(); checkSetup(); flushFeedback();
+    const t = stack.at(-1); if (t && t.refreshState) t.refreshState();
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) onResume(); else if (bkT) autoBackup(); });
+  document.addEventListener('resume', onResume); // Capacitor: back from a system dialog
 
   // ---------- start ----------
   N.init((eventId, day) => {
@@ -894,7 +968,9 @@
   render();
   scheduleSync();
   checkUpdate().then((u) => { if (u && !stack.length) render(); });
-  if (N.isNative()) maybeAskNotify();
+  if (N.isNative() && !S.settings.setupDone) setTimeout(openSetup, 600); else checkSetup();
+  flushFeedback();
+  window.addEventListener('online', flushFeedback);
   findOldBackup();
   if (FS() && S.events.length && bk.lastSnap !== today()) setTimeout(autoBackup, 4000);
   window.__farbkalender = { S, render, importText, backupText, bk }; // for tests

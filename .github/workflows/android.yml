@@ -33,14 +33,23 @@ jobs:
       - name: Create the Android project
         run: npx cap add android
       - name: Icons, exact alarms, version number
+        env:
+          FEEDBACK_TOKEN: ${{ secrets.FEEDBACK_TOKEN }}
+          FEEDBACK_REPO: ${{ vars.FEEDBACK_REPO }}
         run: |
           rm -f android/app/src/main/res/drawable*/splash.png
           cp -r android-res/* android/app/src/main/res/
+          cp android-src/*.java android/app/src/main/java/de/farbkalender/app/
           # calendar apps may use exact alarms on Android 13+ without asking (plugin already declares SCHEDULE_EXACT_ALARM)
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
           sed -i 's#<application\b#<application android:requestLegacyExternalStorage="true"#' android/app/src/main/AndroidManifest.xml
           sed -i -E "s/versionCode [0-9]+/versionCode ${GITHUB_RUN_NUMBER}/; s/versionName \"[^\"]+\"/versionName \"1.${GITHUB_RUN_NUMBER}\"/" android/app/build.gradle
           echo "window.APP_VERSION = '1.${GITHUB_RUN_NUMBER}';" > www/js/version.js
+          # optional: feedback lands directly as an issue in a (private) repo
+          if [ -n "$FEEDBACK_TOKEN" ] && [ -n "$FEEDBACK_REPO" ]; then
+            echo "window.FEEDBACK = { repo: '$FEEDBACK_REPO', token: '$FEEDBACK_TOKEN' };" >> www/js/version.js
+            echo "Feedback geht direkt an $FEEDBACK_REPO"
+          else echo "::notice::Kein FEEDBACK_TOKEN – Feedback läuft über Teilen/Telegram"; fi
       - run: npx cap sync android
       - name: Build APK
         working-directory: android

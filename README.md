@@ -5,78 +5,59 @@ Dein Kalender, so aufgeräumt wie der vom Xiaomi, aber mit **beliebig vielen Eri
 
 ## ⬇️ [Farbkalender herunterladen](https://github.com/kaihrschmid-pixel/Mayas-Kalender-/releases/latest/download/Farbkalender.apk)
 
-Diesen Link auf deinem Handy antippen. Danach geht es in etwa 5 Minuten so weiter:
+Diesen Link auf deinem Handy antippen. Danach geht es so weiter:
 
 ### 1 · Installieren
 
-1. **Download bestätigen.** Fragt der Browser, ob die Datei schädlich sein kann: **Trotzdem herunterladen**.
-2. **Datei öffnen.** Unten auf **Öffnen** tippen, oder in der Benachrichtigung bzw. in *Downloads* auf `Farbkalender.apk`.
-3. **Installation erlauben.** Beim ersten Mal sagt das Handy, dass der Browser keine Apps installieren darf:
-   **Einstellungen** → **Von dieser Quelle zulassen** einschalten → zurück.
-4. **Warnungen bestätigen.** Xiaomi bzw. Google sagen vielleicht *nicht geprüft* oder *unbekannte App*,
-   weil die App nicht aus dem Play Store kommt, sondern von Kai. Countdown abwarten → **Trotzdem installieren**
-   (bei Google: **Weitere Details** → **Trotzdem installieren**).
-5. **Öffnen** und **Benachrichtigungen zulassen**, sobald die App fragt. Ohne das gibt es keine Erinnerungen.
+1. **Herunterladen:** Warnt der Browser, die Datei könnte schädlich sein → **Trotzdem herunterladen**.
+   Passiert nichts, ist die Seite vermutlich in Telegram offen: **⋮ → Im Browser öffnen**.
+2. **Öffnen:** unten auf **Öffnen** tippen (oder in *Downloads* auf `Farbkalender.apk`).
+3. **Installieren erlauben** (nur beim ersten Mal): **Einstellungen → Von dieser Quelle zulassen** → zurück.
+4. **Trotzdem installieren:** Xiaomi nennt die App vielleicht *unbekannt*. Countdown abwarten, ggf. Häkchen
+   setzen → **Trotzdem installieren**. Bei Google Play Protect: **Weitere Details → Trotzdem installieren**.
 
-> Öffnet sich der Link in Telegram und nichts passiert: oben rechts **⋮ → Im Browser öffnen**.
+Die App kommt von Kai, nicht aus dem Play Store. Darum die Nachfragen. Sie enthält keine Werbung, und deine
+Termine bleiben auf deinem Handy.
 
-### 2 · Einrichten, damit Erinnerungen sicher ankommen
+### 2 · Einrichten (macht die App mit dir)
 
-Xiaomi-Handys beenden Apps gern im Hintergrund, um Akku zu sparen. Lange auf das Farbkalender-Symbol drücken → **ⓘ App-Info**:
-
-- **Autostart** einschalten
-- **Akkusparmodus** (oder *Energiesparmodus*) → **Keine Einschränkungen**
-
-Testen: in der App **⚙︎** → **Test-Erinnerung · Senden**. Nach ein paar Sekunden kommt eine Benachrichtigung.
-
-*Die Menüs heißen je nach Handy minimal anders, gemeint ist immer: „die App darf im Hintergrund laufen".*
+Beim ersten Öffnen zeigt die App eine kurze Liste: **Benachrichtigungen**, **Im Hintergrund erlauben** und
+**Autostart**. Bei jedem Punkt auf den blauen Knopf tippen und bestätigen, was das Handy fragt. Bei
+Autostart öffnet sich eine Liste: bei **Farbkalender** den Schalter einschalten, zurück, **Ist an** tippen.
+Zum Schluss **Test-Erinnerung**. Kommt sie an, ist alles eingerichtet. Später findest du die Liste unter
+**⚙︎** ganz oben.
 
 ### 3 · Loslegen
 
-- **＋** unten rechts: neuer Termin mit beliebig vielen Erinnerungen, Farbe, Schrift und Rubrik
-- **Lange auf einen Tag drücken:** Termin direkt an diesem Tag
-- Im Monat ist jeder Termin ein **farbiger Punkt**, darunter stehen die Termine des Tages
-- **⚙︎ → Rubriken:** eigene Rubriken mit Icon und Farbe anlegen
-- **Alte Termine übernehmen** (wenn dein Kalender mit Google verbunden ist): am Computer auf
-  calendar.google.com → Zahnrad → *Importieren & Exportieren* → *Exportieren*. Die `.ics`-Datei aus der ZIP
-  aufs Handy schicken → im Farbkalender **⚙︎ → Importieren**.
+**＋** unten rechts legt einen Termin an, mit beliebig vielen Erinnerungen, Farbe, Schrift und Rubrik.
+Im Monat ist jeder Termin ein farbiger Punkt. Lange auf einen Tag drücken legt direkt dort einen Termin an.
 
-### 💬 Feedback an Kai
+**💬 Feedback an Kai:** **⚙︎ → Feedback senden** → schreiben → **Senden**. Kommt direkt bei Kai an.
 
-**⚙︎ → Feedback senden** → schreiben, was nicht klappt oder was du dir wünschst → **Telegram**.
+**Alte Termine übernehmen:** Im Google-Kalender am Computer *Zahnrad → Importieren & Exportieren →
+Exportieren*. Die `.ics`-Datei aufs Handy schicken und hier unter **⚙︎ → Sicherung → Importieren** wählen.
 
-### ✨ Updates
+### 💾 Sicherung & ✨ Updates
 
-Gibt es eine neue Version, zeigt die App oben **„Neue Version – jetzt laden"**. Antippen, öffnen,
-**Aktualisieren**. Deine Termine bleiben erhalten. (Oder unter **⚙︎ → App-Version → Nach Update suchen**.)
+Deine Termine werden **automatisch** in *Dokumente/Farbkalender* gesichert. Die Datei ist eine ganz normale
+Kalenderdatei (.ics) mit allem drin. Einmal im Monat erinnert dich die App: **💾 Teilen** → in Telegram an
+dich selbst. Dann sind die Termine auch sicher, wenn das Handy weg ist.
 
-### 💾 Sicherung
+Neue Version? Oben steht **✨ Neue Version – jetzt laden**. Antippen, öffnen, **Aktualisieren**. Deine
+Termine bleiben erhalten.
 
-Die App sichert deine Termine **automatisch** in den Ordner **Dokumente/Farbkalender** auf deinem Handy
-(dazu eine Kopie pro Tag in *Verlauf*, die letzten 10 bleiben). Die Sicherung ist eine ganz normale
-Kalenderdatei (**.ics**) mit allem drin: Termine, Erinnerungen, Farben, Schriften, Rubriken, Einstellungen.
-
-Einmal im Monat erinnert dich die App: **💾 Zeit für die monatliche Sicherung → Teilen** und die Datei
-z. B. in Telegram an dich selbst schicken. Dann ist sie auch sicher, wenn das Handy kaputtgeht.
-Jederzeit auch unter **⚙︎ → Sicherung → Teilen**.
-
-**Termine zurückholen:** Nach einer Neuinstallation zeigt die App oben **„Neu installiert? → Laden"**.
-Antippen und die Sicherung auswählen (aus *Dokumente/Farbkalender* oder aus Telegram). Findet die App die
-Sicherung selbst, reicht **Wiederherstellen**.
-
-> ⚠️ Beim Deinstallieren werden die Termine in der App gelöscht. Die Sicherung in *Dokumente/Farbkalender*
-> bleibt. Schick vorher trotzdem kurz eine frische Sicherung an dich selbst (⚙︎ → Sicherung → Teilen).
+> ⚠️ **Bitte die App nicht deinstallieren**, dabei werden die Termine in der App gelöscht. Musst du doch
+> einmal: vorher **⚙︎ → Sicherung → Teilen** an dich selbst. Nach dem Neuinstallieren oben **Laden** tippen.
 
 ### Wenn etwas hakt
 
-- **Erinnerungen kommen nicht oder zu spät:** Schritt 2 nochmal prüfen. In der App unter ⚙︎ sollte bei
-  *Status* „Erlaubt" stehen.
-- **Aus Versehen „Nicht zulassen" gedrückt:** ⚙︎ → Benachrichtigungen → **Erlauben**. Tut sich nichts:
-  App-Info → Benachrichtigungen → einschalten.
-- **„App nicht installiert" beim Update:** ⚙︎ → Sicherung → Teilen (an dich selbst), alte App
-  deinstallieren, neue installieren, oben **Laden** tippen und die Sicherung auswählen. Und Kai Bescheid geben.
+- **Erinnerungen kommen nicht oder zu spät:** **⚙︎ → Erinnerungen einrichten**, alles abhaken. Sonst:
+  lange aufs App-Symbol drücken → *App-Info* → *Autostart* an, *Akkusparmodus → Keine Einschränkungen*.
+- **Aus Versehen „Nicht zulassen“ gedrückt:** **⚙︎ → Erinnerungen einrichten** → bei Benachrichtigungen **Öffnen**.
+- **„App nicht installiert“ beim Update:** erst **⚙︎ → Sicherung → Teilen** an dich selbst, alte App
+  deinstallieren, neue installieren, oben **Laden** tippen. Und Kai Bescheid geben.
 
 ---
 
-Alle Termine bleiben nur auf deinem Handy: kein Konto, keine Cloud, keine Werbung.
+Deine Termine bleiben bei dir: kein Konto, keine Cloud, keine Werbung.
 Für Technisches siehe [ENTWICKLUNG.md](ENTWICKLUNG.md).
