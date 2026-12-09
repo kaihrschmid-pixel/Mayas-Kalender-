@@ -50,6 +50,16 @@ jobs:
             echo "window.FEEDBACK = { repo: '$FEEDBACK_REPO', token: '$FEEDBACK_TOKEN' };" >> www/js/version.js
             echo "Feedback geht direkt an $FEEDBACK_REPO"
           else echo "::notice::Kein FEEDBACK_TOKEN – Feedback läuft über Teilen/Telegram"; fi
+      - name: Check the feedback token (is it valid and may it use issues?)
+        if: ${{ vars.FEEDBACK_REPO != '' }}
+        env:
+          FEEDBACK_TOKEN: ${{ secrets.FEEDBACK_TOKEN }}
+          FEEDBACK_REPO: ${{ vars.FEEDBACK_REPO }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $FEEDBACK_TOKEN" \
+            -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$FEEDBACK_REPO/issues?per_page=1")
+          if [ "$code" = 200 ]; then echo "Feedback-Token ok ($FEEDBACK_REPO)"
+          else echo "::warning::Feedback-Token funktioniert nicht (HTTP $code) – die App fällt auf Telegram zurück. Token erneuern: siehe ENTWICKLUNG.md"; fi
       - run: npx cap sync android
       - name: Build APK
         working-directory: android
